@@ -4,7 +4,7 @@
 
 Application web installable (PWA) pour téléphone, tablette et ordinateur, en français et en anglais. Elle permet de :
 
-- partir de **programmes tout faits** (full body, 5×5, haut / bas, push / pull / legs, split, poids du corps, HIIT Tabata, circuit, cardio, gainage) ou créer les tiens ;
+- partir de **programmes tout faits** (full body, 5×5, haut / bas, push / pull / legs, split, maison : sans matériel, haltères ou kettlebell, HIIT Tabata, circuit, cardio, gainage) ou créer les tiens ;
 - saisir ses **séances** rapidement, avec les performances de la fois précédente en regard ;
 - recevoir une **proposition de charge** quand toutes les séries atteignent le haut de la fourchette (double progression) ;
 - choisir la **barre** de chaque exercice et voir les **disques à charger** de chaque côté ;

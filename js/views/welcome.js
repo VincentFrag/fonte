@@ -15,7 +15,7 @@ export function needsWelcome() {
 export function renderWelcome(view, ctx) {
   const s = calc.settings();
   const opt = (v, cur, label) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${label}</option>`;
-  const programs = presets.PROGRAMS.filter((p) => p.family === 'muscu');
+  const programs = presets.PROGRAMS.filter((p) => p.family !== 'cardio');
 
   view.innerHTML = `
     <header class="welcome-head"><h1>${t('Bienvenue dans Fonte')}</h1>
