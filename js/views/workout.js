@@ -163,13 +163,14 @@ function renderStart(view, ctx, paused) {
     </section>`;
   };
 
-  // Salle ou maison : une séance est « salle » dès qu'elle utilise une barre, une machine ou une poulie
+  // Une séance « salle » utilise une barre, une machine ou une poulie
   const isGym = (tpl) => (tpl.items || []).some((it) => GYM_EQUIP.includes(store.getAny('exercises', it.exercise_id)?.equipment));
   let place = (() => {
     try { return localStorage.getItem(PLACE_KEY); } catch { return null; }
   })();
   if (place !== 'salle' && place !== 'maison') place = templates.some(isGym) || !templates.length ? 'salle' : 'maison';
-  const shownList = () => templates.filter((x) => (place === 'salle') === isGym(x));
+  // À la salle on peut tout faire ; à la maison, seulement les séances sans barre, machine ni poulie
+  const shownList = () => templates.filter((x) => place === 'salle' || !isGym(x));
   let shown = shownList();
 
   // Prochaine séance : celle qui suit la dernière faite dans l'ordre des programmes du même lieu
