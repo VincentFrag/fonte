@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.10.4',
+    date: '2026-12-04',
+    fr: ['La séance proposée sur l’accueil devient une simple suggestion, plus discrète.'],
+    en: ['The workout suggested on the home screen is now a simple, quieter suggestion.'],
+  },
+  {
     v: '1.10.3',
     date: '2026-12-04',
     fr: ['Ajouter un programme tout fait (ou créer le tien) directement depuis l’écran Séance, sans passer par Plus.'],

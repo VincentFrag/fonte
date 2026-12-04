@@ -922,10 +922,10 @@ a.tab[aria-current='page'] { background: var(--surface); color: var(--ink); box-
 /* Prochaine séance et semaine en cours (accueil) */
 .next-card {
   display: grid; gap: 4px; padding: 16px; margin-bottom: 18px; border-radius: 16px;
-  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  background: var(--surface); border: 1px solid var(--line);
 }
-.next-label { font-size: 13px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
-.next-name { font-stretch: var(--narrow); font-weight: 800; font-size: 30px; line-height: 1.05; }
+.next-label { font-size: 13px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.next-name { font-stretch: var(--narrow); font-weight: 800; font-size: 24px; line-height: 1.1; }
 .next-list { color: var(--ink-2); font-size: 14px; margin-bottom: 10px; }
 .next-card .btn { width: 100%; }
 .week-line {
