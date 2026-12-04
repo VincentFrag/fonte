@@ -724,4 +724,7 @@ export default {
   "Connecte-toi au même compte dans Plus > Compte et synchronisation. Séances, programmes, poids et réglages suivent. Sans compte, tout reste sur l’appareil : pense à la sauvegarde dans Plus > Sauvegarde.": "Sign in to the same account in More > Account and sync. Workouts, programs, weight and settings follow. Without an account everything stays on the device: use More > Backup.",
   "Où saisir mon tour de bras ou de taille ?": "Where do I enter my arm or waist size?",
   "Dans Progrès > Mensurations. Elles ont leur courbe, comme le poids.": "In Progress > Measurements. They have their own chart, like weight.",
+  "Gagner du temps en séance": "Save time during a workout",
+  "Boutons − et +, Entrée pour valider, échauffement, superset et Refaire.": "− and + buttons, Enter to complete, warm-up, superset and Redo.",
+  "Objectif de la semaine, records, courbes, poids et mensurations.": "Weekly goal, records, charts, weight and measurements.",
 };
