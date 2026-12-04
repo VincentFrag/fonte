@@ -90,13 +90,46 @@ export const PROGRAMS = [
   },
   {
     id: 'pdc',
-    family: 'muscu',
+    family: 'maison',
     name: 'Poids du corps / maison',
     summary: '3 séances par semaine, en alternant A et B',
     description: 'Sans matériel, à part une barre de traction. Tu peux ajouter du lest quand les répétitions deviennent faciles.',
     templates: [
       { name: 'Poids du corps A', items: [R('Pompes', 4, 8, 15, 90), R('Tractions', 4, 5, 10, 120), R('Squat bulgare', 3, 8, 12, 90), R('Dips', 3, 6, 12, 90), T('Planche', 3, 45, 60)] },
       { name: 'Poids du corps B', items: [R('Pompes', 4, 8, 15, 90), R('Rowing inversé', 4, 8, 12, 90), R('Fentes au poids du corps', 3, 10, 15, 90), R('Pont fessier', 3, 12, 20, 60), T('Hollow hold', 3, 30, 60)] },
+    ],
+  },
+  {
+    id: 'maison0',
+    family: 'maison',
+    name: 'Maison sans matériel',
+    summary: '3 séances par semaine, en alternant A et B',
+    description: 'Rien d’autre que toi et une chaise. Quand les répétitions deviennent faciles, ralentis le mouvement ou ajoute des répétitions avant de passer à du matériel.',
+    templates: [
+      { name: 'Maison A', items: [R('Pompes', 4, 8, 15, 90), R('Squat au poids du corps', 4, 15, 25, 60), R('Dips sur chaise', 3, 10, 15, 60), R('Pont fessier', 3, 15, 20, 60), T('Planche', 3, 45, 60)] },
+      { name: 'Maison B', items: [R('Pompes déclinées', 4, 6, 12, 90), R('Fentes au poids du corps', 3, 10, 15, 60), R('Pike push-ups', 3, 6, 12, 90), R('Pont fessier unilatéral', 3, 10, 15, 60), R('Superman', 3, 12, 15, 45), T('Chaise murale', 3, 45, 60)] },
+    ],
+  },
+  {
+    id: 'maison-halteres',
+    family: 'maison',
+    name: 'Maison avec haltères',
+    summary: '3 séances par semaine, en alternant A et B',
+    description: 'Une paire d’haltères (ou deux haltères réglables) suffit. Le développé couché se fait allongé au sol, et les exercices du bas du corps se font avec les haltères le long du corps.',
+    templates: [
+      { name: 'Haltères A', items: [R('Squat goblet', 4, 8, 12, 90), R('Développé couché haltères', 4, 8, 12, 90), R('Rowing haltère', 4, 8, 12, 90), R('Élévations latérales', 3, 12, 15, 60), R('Curl haltères', 3, 10, 12, 60)] },
+      { name: 'Haltères B', items: [R('Soulevé de terre roumain haltères', 4, 8, 12, 90), R('Développé militaire haltères', 4, 8, 12, 90), R('Fentes haltères', 3, 10, 12, 90), R('Oiseau haltères', 3, 12, 15, 60), R('Extension triceps haltère', 3, 10, 12, 60), R('Hip thrust haltère', 3, 10, 15, 60)] },
+    ],
+  },
+  {
+    id: 'maison-kettlebell',
+    family: 'maison',
+    name: 'Maison avec kettlebell',
+    summary: '3 séances par semaine, en alternant A et B',
+    description: 'Une seule kettlebell pour travailler tout le corps, avec des mouvements explosifs pour les fessiers et le souffle. Choisis une charge qui te laisse faire les répétitions proprement, surtout pour le swing et le relevé turc.',
+    templates: [
+      { name: 'Kettlebell A', items: [R('Swing kettlebell', 4, 12, 20, 60), R('Squat goblet kettlebell', 4, 8, 12, 90), R('Développé militaire kettlebell', 3, 8, 10, 90), R('Rowing kettlebell', 3, 10, 12, 60), R('Russian twist', 3, 15, 20, 45)] },
+      { name: 'Kettlebell B', items: [R('Soulevé de terre kettlebell', 4, 8, 12, 90), R('Épaulé-jeté kettlebell', 4, 6, 8, 90), R('Squat bulgare', 3, 8, 12, 90), R('Relevé turc', 3, 3, 5, 90), T('Planche', 3, 45, 60)] },
     ],
   },
   {

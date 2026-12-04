@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.9.0',
+    date: '2026-12-04',
+    fr: ['Nouveau : une partie « À la maison » avec 3 programmes (sans matériel, haltères, kettlebell) et 24 nouveaux exercices.'],
+    en: ['New: an “At home” section with 3 programs (no equipment, dumbbells, kettlebell) and 24 new exercises.'],
+  },
+  {
     v: '1.8.3',
     date: '2026-12-04',
     fr: ['« J’ai déjà un compte » fonctionne de nouveau sur l’écran de bienvenue.', 'Un appareil neuf ne remplace plus la couleur et les réglages d’un autre appareil.'],

@@ -1,6 +1,21 @@
 // Traductions anglaises. Clé : texte français de l'interface. Généré à partir de la liste des clés.
 /* eslint-disable */
 export default {
+  "À la maison": "At home",
+  "Kettlebell": "Kettlebell",
+  "Maison sans matériel": "Home, no equipment",
+  "Rien d’autre que toi et une chaise. Quand les répétitions deviennent faciles, ralentis le mouvement ou ajoute des répétitions avant de passer à du matériel.": "Nothing but you and a chair. When reps get easy, slow the movement down or add reps before moving to equipment.",
+  "Maison A": "Home A",
+  "Maison B": "Home B",
+  "Maison avec haltères": "Home with dumbbells",
+  "Une paire d’haltères (ou deux haltères réglables) suffit. Le développé couché se fait allongé au sol, et les exercices du bas du corps se font avec les haltères le long du corps.": "One pair of dumbbells (or two adjustable ones) is enough. The bench press is done lying on the floor, and lower-body exercises are done with the dumbbells held at your sides.",
+  "Haltères A": "Dumbbells A",
+  "Haltères B": "Dumbbells B",
+  "Maison avec kettlebell": "Home with kettlebell",
+  "Une seule kettlebell pour travailler tout le corps, avec des mouvements explosifs pour les fessiers et le souffle. Choisis une charge qui te laisse faire les répétitions proprement, surtout pour le swing et le relevé turc.": "A single kettlebell to work the whole body, with explosive moves for the glutes and your breathing. Pick a weight that lets you do clean reps, especially for the swing and the Turkish get-up.",
+  "Kettlebell A": "Kettlebell A",
+  "Kettlebell B": "Kettlebell B",
+  "Nouveau : une partie « À la maison » avec 3 programmes (sans matériel, haltères, kettlebell) et 24 nouveaux exercices.": "New: an “At home” section with 3 programs (no equipment, dumbbells, kettlebell) and 24 new exercises.",
   "Séance": "Workout",
   "{n} séries": "{n} sets",
   "Pas encore de données.": "No data yet.",
