@@ -142,7 +142,7 @@ async function catalogSheet() {
     const id = await openSheet({
       title: t('Programmes tout faits'),
       wide: true,
-      body: [['muscu', 'Musculation'], ['cardio', 'Cardio, HIIT et gainage']].map(([fam, title]) => `
+      body: [['muscu', 'Musculation'], ['maison', 'À la maison'], ['cardio', 'Cardio, HIIT et gainage']].map(([fam, title]) => `
         <h3 class="group-title">${esc(t(title))}</h3>
         <div class="menu-list catalog-list">${presets.PROGRAMS.filter((p) => p.family === fam).map((p) => `
           <button class="menu-item" data-prog="${p.id}"><span class="mi-main">${esc(t(p.name))}<small>${esc(t(p.summary))}</small></span>${icon('chevron')}</button>`).join('')}

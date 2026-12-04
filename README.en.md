@@ -4,7 +4,7 @@
 
 An installable web app (PWA) for phone, tablet and computer, in English and French. With it you can:
 
-- start from **ready-made programs** (full body, 5×5, upper / lower, push / pull / legs, body-part split, bodyweight, HIIT Tabata, circuit, cardio, core) or build your own;
+- start from **ready-made programs** (full body, 5×5, upper / lower, push / pull / legs, body-part split, at home: no equipment, dumbbells or kettlebell, HIIT Tabata, circuit, cardio, core) or build your own;
 - log your **workouts** quickly, with last time's performance right next to each set;
 - get a **weight suggestion** when every set reaches the top of the rep range (double progression);
 - pick the **bar** for each exercise and see the **plates to load** on each side;

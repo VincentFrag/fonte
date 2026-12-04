@@ -4,7 +4,7 @@
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const EQUIPMENT = ['barre', 'halteres', 'machine', 'poulie', 'pdc', 'autre', 'duree', 'cardio'];
+const EQUIPMENT = ['barre', 'halteres', 'machine', 'poulie', 'pdc', 'kettlebell', 'autre', 'duree', 'cardio'];
 const MODES = ['reps', 'duree', 'cardio'];
 const MAX_ITEMS = 60;
 const MAX_SETS = 60;
