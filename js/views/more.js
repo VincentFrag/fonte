@@ -137,7 +137,7 @@ export function renderTemplates(view, ctx) {
 }
 
 // Catalogue : liste des programmes, puis détail avant ajout
-async function catalogSheet() {
+export async function catalogSheet() {
   for (;;) {
     const id = await openSheet({
       title: t('Programmes tout faits'),

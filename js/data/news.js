@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.10.3',
+    date: '2026-12-04',
+    fr: ['Ajouter un programme tout fait (ou créer le tien) directement depuis l’écran Séance, sans passer par Plus.'],
+    en: ['Add a ready-made program (or create your own) straight from the Workout screen, without going through More.'],
+  },
+  {
     v: '1.10.2',
     date: '2026-12-04',
     fr: ['Dans une séance en cours, un bouton « Changer de séance » en haut : si rien n’est fait elle est abandonnée, sinon elle est gardée de côté pour plus tard.'],
