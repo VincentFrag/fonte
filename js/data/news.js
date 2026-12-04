@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.10.1',
+    date: '2026-12-04',
+    fr: ['HIIT, Tabata et cardio apparaissent aussi bien à la salle qu’à la maison.'],
+    en: ['HIIT, Tabata and cardio now show up both at the gym and at home.'],
+  },
+  {
     v: '1.10.0',
     date: '2026-12-04',
     fr: ['Salle ou maison : un sélecteur en haut de l’écran Séance affiche seulement les séances de l’endroit où tu t’entraînes. Ton choix est retenu.'],
