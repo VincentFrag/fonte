@@ -13,7 +13,12 @@ export const DEFAULT_SETTINGS = {
   sound: true,
   theme: 'auto',
   lang: 'auto',
+  accent: 'blue',
+  weekGoal: 3,
 };
+
+// Réglages qui suivent le compte (les autres, comme le son, restent propres à l'appareil).
+export const SYNCED_KEYS = ['rest', 'bar', 'plates', 'showRir', 'lang', 'theme', 'accent', 'weekGoal', 'onboarded'];
 
 export function settings() {
   try {
@@ -26,7 +31,36 @@ export function settings() {
 export function saveSettings(patch) {
   const s = { ...settings(), ...patch };
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+  if (SYNCED_KEYS.some((k) => k in patch)) pushSettings(s);
   return s;
+}
+
+function pushSettings(s) {
+  const data = {};
+  for (const k of SYNCED_KEYS) if (s[k] !== undefined) data[k] = s[k];
+  store.save('settings', { id: 'main', data }, { silent: true });
+}
+
+// Réglages reçus du serveur : on les applique sur l'appareil. Renvoie true si quelque chose a changé.
+export function applyRemoteSettings() {
+  const r = store.get('settings', 'main');
+  if (!r?.data) return false;
+  const cur = settings();
+  const next = { ...cur };
+  let changed = false;
+  for (const k of SYNCED_KEYS) {
+    if (k in r.data && JSON.stringify(r.data[k]) !== JSON.stringify(cur[k])) {
+      next[k] = r.data[k];
+      changed = true;
+    }
+  }
+  if (changed) localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+  return changed;
+}
+
+// Après une synchro des réglages : si le compte n'en a pas encore, on y met ceux de cet appareil.
+export function afterSettingsSync() {
+  if (!store.getAny('settings', 'main')) pushSettings(settings());
 }
 
 // ---------- Formats (selon la langue de l'app) ----------
@@ -132,6 +166,13 @@ export const MUSCLES = [
   'Quadriceps', 'Ischios', 'Fessiers', 'Mollets', 'Abdos', 'Corps entier', 'Cardio', 'Autre',
 ];
 export const muscleLabel = (m) => tv(m);
+
+// Famille de couleur d'un groupe musculaire (voir --m-* dans app.css)
+const MUSCLE_FAMILY = {
+  Pectoraux: 'pec', Dos: 'dos', 'Épaules': 'eps', Biceps: 'bras', Triceps: 'bras', 'Avant-bras': 'bras',
+  Quadriceps: 'jam', Ischios: 'jam', Fessiers: 'jam', Mollets: 'jam', Abdos: 'abd', 'Corps entier': 'cor', Cardio: 'cor',
+};
+export const muscleFamily = (m) => MUSCLE_FAMILY[m] || 'aut';
 
 export const EQUIPMENT = {
   barre: 'Barre',

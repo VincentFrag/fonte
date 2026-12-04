@@ -3,25 +3,133 @@ import * as store from '../store.js';
 import * as calc from '../calc.js';
 import { esc, icon, menuSheet, confirmSheet, toast } from '../ui.js';
 import { workoutRowHtml, setText } from './common.js';
-import { textSheet } from './workout.js';
+import { textSheet, requestStart } from './workout.js';
 import { t, tp, dn } from '../i18n.js';
 import { stretchBlockHtml, openStretches, routineFor } from '../stretch.js';
 
+const norm = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const pad = (n) => String(n).padStart(2, '0');
+const dayKey = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+
 export function renderHistory(view, ctx) {
-  const list = [...calc.finishedWorkouts()].reverse();
-  const groups = new Map();
-  for (const w of list) {
-    const d = new Date(w.started_at);
-    const key = `${d.getFullYear()}-${d.getMonth()}`;
-    if (!groups.has(key)) groups.set(key, { label: calc.fmtMonth(d), items: [] });
-    groups.get(key).items.push(w);
+  const all = [...calc.finishedWorkouts()].reverse();
+  const templates = store.all('templates').sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const trained = new Map();
+  for (const w of all) {
+    const k = calc.localDay(w.started_at);
+    trained.set(k, (trained.get(k) || 0) + 1);
   }
+  let month = new Date();
+  month = new Date(month.getFullYear(), month.getMonth(), 1);
+  let selDay = null;
+  let tplFilter = 'all';
+  let q = '';
+
   view.innerHTML = `
-    ${ctx.pageHead(t('Historique'), { sub: list.length ? tp(list.length, '{n} séance enregistrée', '{n} séances enregistrées') : '' })}
-    ${list.length ? [...groups.values()].map((g) => `<section class="block">
-        <h2 class="block-title month">${esc(g.label)}</h2>
-        <div class="hist-list">${g.items.map(workoutRowHtml).join('')}</div>
-      </section>`).join('') : `<p class="empty">${t('Tes séances terminées apparaîtront ici.')} <a href="#/seance">${t('Démarrer une séance')}</a></p>`}`;
+    ${ctx.pageHead(t('Historique'), { sub: all.length ? tp(all.length, '{n} séance enregistrée', '{n} séances enregistrées') : '' })}
+    ${all.length ? `<section class="block cal-block" data-cal></section>
+      <div class="hist-filters">
+        <label class="field"><span class="sr-only">${t('Programme')}</span><select data-tpl>
+          <option value="all">${t('Tous les programmes')}</option>
+          ${templates.map((x) => `<option value="${x.id}">${esc(dn(x.name))}</option>`).join('')}
+          <option value="_free">${t('Séances libres')}</option>
+        </select></label>
+        <label class="field search-field"><span class="sr-only">${t('Exercice')}</span>
+          <input type="search" data-q placeholder="${esc(t('Filtrer par exercice'))}" autocomplete="off" enterkeyhint="search"></label>
+      </div>
+      <div data-list></div>` : `<p class="empty">${t('Tes séances terminées apparaîtront ici.')} <a href="#/seance">${t('Démarrer une séance')}</a></p>`}`;
+  if (!all.length) return;
+
+  const matches = (w) => {
+    if (selDay && calc.localDay(w.started_at) !== selDay) return false;
+    if (tplFilter === '_free' && w.template_id && store.get('templates', w.template_id)) return false;
+    if (tplFilter !== 'all' && tplFilter !== '_free' && w.template_id !== tplFilter) return false;
+    if (q) {
+      const term = norm(q);
+      const names = (w.items || []).map((it) => norm(dn(store.getAny('exercises', it.exercise_id)?.name || it.name)));
+      if (!names.some((n) => n.includes(term))) return false;
+    }
+    return true;
+  };
+
+  const drawCal = () => {
+    const y = month.getFullYear();
+    const m = month.getMonth();
+    const first = (new Date(y, m, 1).getDay() + 6) % 7; // lundi = 0
+    const n = new Date(y, m + 1, 0).getDate();
+    const today = calc.localDay();
+    const cells = [];
+    for (let i = 0; i < first; i++) cells.push('<span class="cal-cell empty"></span>');
+    for (let d = 1; d <= n; d++) {
+      const k = dayKey(y, m, d);
+      const c = trained.get(k) || 0;
+      cells.push(c
+        ? `<button class="cal-cell has ${k === selDay ? 'sel' : ''} ${k === today ? 'today' : ''}" data-day="${k}" aria-pressed="${k === selDay}" aria-label="${esc(tp(c, '{d} : {n} séance', '{d} : {n} séances', { d: calc.fmtShort(new Date(y, m, d)) }))}">${d}</button>`
+        : `<span class="cal-cell ${k === today ? 'today' : ''}">${d}</span>`);
+    }
+    const inMonth = [...trained.keys()].filter((k) => k.startsWith(`${y}-${pad(m + 1)}`)).length;
+    view.querySelector('[data-cal]').innerHTML = `
+      <div class="cal-head">
+        <button class="icon-btn" data-month="-1" aria-label="${esc(t('Mois précédent'))}">${icon('back')}</button>
+        <h2 class="block-title">${esc(calc.fmtMonth(month))}</h2>
+        <button class="icon-btn" data-month="1" aria-label="${esc(t('Mois suivant'))}">${icon('chevron')}</button>
+      </div>
+      <div class="cal-grid" role="group" aria-label="${esc(calc.fmtMonth(month))}">
+        ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<span class="cal-wd">${esc(calc.fmtWeekday(new Date(2024, 0, 1 + i)).replace('.', '').slice(0, 3))}</span>`).join('')}
+        ${cells.join('')}
+      </div>
+      <p class="cal-sum">${esc(tp(inMonth, '{n} jour d’entraînement ce mois-ci', '{n} jours d’entraînement ce mois-ci'))}${selDay ? ` <button class="link-btn" data-clear-day>${t('Voir tous les jours')}</button>` : ''}</p>`;
+  };
+
+  const drawList = () => {
+    const list = all.filter(matches);
+    const groups = new Map();
+    for (const w of list) {
+      const d = new Date(w.started_at);
+      const key = `${d.getFullYear()}-${d.getMonth()}`;
+      if (!groups.has(key)) groups.set(key, { label: calc.fmtMonth(d), items: [] });
+      groups.get(key).items.push(w);
+    }
+    view.querySelector('[data-list]').innerHTML = list.length
+      ? [...groups.values()].map((g) => `<section class="block">
+          <h2 class="block-title month">${esc(g.label)}</h2>
+          <div class="hist-list">${g.items.map(workoutRowHtml).join('')}</div>
+        </section>`).join('')
+      : `<p class="empty">${t('Aucune séance ne correspond à ces filtres.')}</p>`;
+  };
+
+  view.addEventListener('click', (e) => {
+    const mo = e.target.closest('[data-month]');
+    if (mo) {
+      month = new Date(month.getFullYear(), month.getMonth() + Number(mo.dataset.month), 1);
+      drawCal();
+      return;
+    }
+    const dy = e.target.closest('[data-day]');
+    if (dy) {
+      selDay = selDay === dy.dataset.day ? null : dy.dataset.day;
+      drawCal();
+      drawList();
+      return;
+    }
+    if (e.target.closest('[data-clear-day]')) {
+      selDay = null;
+      drawCal();
+      drawList();
+    }
+  });
+  view.addEventListener('change', (e) => {
+    if (!e.target.matches('[data-tpl]')) return;
+    tplFilter = e.target.value;
+    drawList();
+  });
+  view.addEventListener('input', (e) => {
+    if (!e.target.matches('[data-q]')) return;
+    q = e.target.value.trim();
+    drawList();
+  });
+  drawCal();
+  drawList();
 }
 
 export function renderHistoryDetail(view, ctx, id) {
@@ -98,26 +206,35 @@ export function renderHistoryDetail(view, ctx, id) {
       ${records.size ? fig(records.size, tp(records.size, 'record', 'records'), 'is-record') : ''}
     </div>
     ${w.notes ? `<p class="w-notes">${esc(w.notes)}</p>` : ''}
+    <button class="btn block redo-btn" data-redo>${icon('play')}<span>${t('Refaire cette séance')}</span></button>
     ${fresh ? stretchBlockHtml(w) : ''}
     <div class="d-grid">${items || `<p class="empty">${t('Aucune série enregistrée.')}</p>`}</div>
     ${fresh ? '' : stretchBlockHtml(w)}`;
 
   view.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-redo]')) {
+      requestStart(ctx, { fromWorkout: w });
+      return;
+    }
     if (e.target.closest('[data-stretch]')) {
       openStretches(ctx, routineFor(w), { workoutId: w.id, onEnd: () => ctx.render() });
       return;
     }
     if (!e.target.closest('[data-menu]')) return;
     const c = await menuSheet(dn(w.name) || t('Séance'), [
+      { label: t('Refaire cette séance'), value: 'redo', icon: 'play' },
       { label: t('Créer un programme à partir de cette séance'), value: 'tpl' },
       { label: t('Supprimer la séance'), value: 'del', danger: true, icon: 'trash' },
     ]);
-    if (c === 'del') {
-      if (await confirmSheet(t('Supprimer la séance'), t('La séance et toutes ses séries seront supprimées.'), { ok: t('Supprimer'), danger: true })) {
-        store.remove('workouts', w.id);
-        toast(t('Séance supprimée.'));
-        ctx.go('/historique');
-      }
+    if (c === 'redo') requestStart(ctx, { fromWorkout: w });
+    else if (c === 'del') {
+      store.remove('workouts', w.id);
+      toast(t('Séance supprimée.'), {
+        action: t('Annuler'),
+        duration: 7000,
+        onAction: () => { store.restore('workouts', w.id); ctx.render(); },
+      });
+      ctx.go('/historique');
     } else if (c === 'tpl') {
       const free = ['Séance libre', 'Free workout'];
       const name = await textSheet(t('Nom du programme'), w.name && !free.includes(w.name) ? dn(w.name) : '');

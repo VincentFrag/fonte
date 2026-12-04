@@ -121,13 +121,17 @@ These videos are also in the app: **More > Help and tutorials**.
 7. **Timed exercises** (core, HIIT): tap **Start the timer**. It runs work and rest intervals with sound cues and checks the sets by itself. In a program, an exercise's **⋯** menu lets you **chain it into a circuit** with its neighbours: the timer then rotates between them, round after round.
 8. **Cardio**: enter the time in minutes and the distance in km; the app works out pace and speed.
 9. **Stretching**: at the end of a workout, the summary screen offers a matching routine (30 seconds per stretch, on each side when needed). It's also under **More > Stretching**.
-10. **Weight**: weigh yourself in the morning, before eating. Look at the 7-day average and the trend, not today's number.
+10. **Weight**: weigh yourself in the morning, before eating. Look at the 7-day average and the trend, not today's number. Weight lives in the **Progress** tab, next to **Measurements** (waist, arm, thigh…).
+11. **Saving time during a workout**: Enter on the reps field completes the set. Under the next set, the **− / +** buttons adjust weight and reps. An exercise's **⋯** menu offers an **automatic warm-up** (barbell exercises) and **superset**. After a workout, **Redo this workout** restarts it with the latest weights. A deletion can be undone with **Cancel** at the bottom of the screen.
+12. **Handy settings**: **More > Settings** lets you pick the accent colour and the weekly workout goal (shown in **Progress**).
 
 ---
 
 ## Updates
 
 **Getting new versions of Fonte.** When the original repository changes, yours shows "This branch is X commits behind". Click **Sync fork**, then **Update branch**. Your `config.js` is kept.
+
+**Version 1.8: measurements and synced settings.** Without doing anything, Fonte 1.8 works as before: measurements and settings just stay on the device. To make them follow your account across devices, paste the contents of `supabase/migration-1.8.sql` into **SQL Editor** and click **Run**. The script creates two protected tables (each account only sees its own rows), deletes nothing and can safely be run again.
 
 **Updates that need an SQL script.** Some versions add a column to the database. The `supabase/` folder then contains a `migration-X.Y.sql` file: if you installed Fonte before that version, paste it into **SQL Editor** and click **Run** before doing **Sync fork**. A fresh install doesn't need it, `schema.sql` already has everything.
 

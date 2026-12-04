@@ -150,7 +150,7 @@ export function barList(el, data, { format = (v) => v, empty = t('Rien sur la pÃ
   }
   const max = Math.max(...data.map((d) => d.value));
   el.innerHTML = `<div class="hbars">${data
-    .map((d) => `<div class="hbar"><span class="hbar-label">${esc(d.label)}</span>
+    .map((d) => `<div class="hbar" ${d.family ? `data-m="${esc(d.family)}"` : ''}><span class="hbar-label">${esc(d.label)}</span>
       <span class="hbar-track"><span class="hbar-fill" style="width:${(d.value / max) * 100}%"></span></span>
       <span class="hbar-val">${esc(format(d.value))}</span></div>`)
     .join('')}</div>`;
