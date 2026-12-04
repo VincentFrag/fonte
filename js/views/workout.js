@@ -117,6 +117,17 @@ export async function requestStart(ctx, { templateId = null, exerciseIds = [], f
 
 // ---------- Choix de la séance ----------
 const TAB_KEY = 'fonte-start-tab';
+const NEXT_KEY = 'fonte-next-tpl';
+// Séance choisie à la main comme « prochaine » : valable jusqu'à la prochaine séance terminée
+function pickedNext(doneCount) {
+  try {
+    const o = JSON.parse(localStorage.getItem(NEXT_KEY) || 'null');
+    return o && o.n === doneCount ? o.id : null;
+  } catch { return null; }
+}
+function setPickedNext(id, doneCount) {
+  try { localStorage.setItem(NEXT_KEY, JSON.stringify({ id, n: doneCount })); } catch { /* sans stockage */ }
+}
 
 function renderStart(view, ctx, paused) {
   const templates = store.all('templates')
@@ -153,6 +164,8 @@ function renderStart(view, ctx, paused) {
   // Prochaine séance : celle qui suit la dernière faite dans l'ordre des programmes
   const nextTpl = (() => {
     if (!templates.length) return null;
+    const picked = templates.find((x) => x.id === pickedNext(done.length));
+    if (picked) return picked;
     for (let i = done.length - 1; i >= 0; i--) {
       const k = templates.findIndex((x) => x.id === done[i].template_id);
       if (k >= 0) return templates[(k + 1) % templates.length];
@@ -167,6 +180,7 @@ function renderStart(view, ctx, paused) {
       <span class="next-name">${esc(dn(nextTpl.name))}</span>
       <span class="next-list">${esc(exNames(nextTpl).slice(0, 5).join(', '))}${exNames(nextTpl).length > 5 ? `, +${exNames(nextTpl).length - 5}` : ''}</span>
       <button class="btn primary" data-start="${nextTpl.id}">${icon('play')}<span>${t('Démarrer')}</span></button>
+      ${templates.length > 1 ? `<button class="btn ghost" data-change-next>${t('Choisir une autre séance')}</button>` : ''}
     </section>` : ''}
     ${templates.length ? `<h2 class="block-title">${t('Tous les programmes')}</h2><div class="tpl-grid">
       ${templates.map((tpl) => {
@@ -271,6 +285,15 @@ function renderStart(view, ctx, paused) {
           duration: 7000,
           onAction: () => { store.restore('templates', tpl.id); ctx.render(); },
         });
+        ctx.render();
+      }
+      return;
+    }
+    if (e.target.closest('[data-change-next]')) {
+      const id = await menuSheet(t('Choisir la prochaine séance'), templates.filter((x) => x.id !== nextTpl?.id)
+        .map((x) => ({ label: dn(x.name), value: x.id })));
+      if (id) {
+        setPickedNext(id, done.length);
         ctx.render();
       }
       return;
@@ -767,6 +790,7 @@ function editor(view, ctx, original, { live }) {
         { label: t('Renommer'), value: 'rename', icon: 'edit' },
         { label: w.notes ? t('Modifier la note') : t('Ajouter une note'), value: 'notes' },
         { label: t('Date et durée'), value: 'date' },
+        ...(live && w.template_id && !w.items.some((it) => it.sets.some((x) => x.done)) ? [{ label: t('Changer de séance'), value: 'switch' }] : []),
         { label: live ? t('Annuler la séance') : t('Supprimer la séance'), value: 'delete', danger: true, icon: 'trash' },
       ]);
       if (c === 'rename' || c === 'notes') {
@@ -776,6 +800,15 @@ function editor(view, ctx, original, { live }) {
           w[field] = v.trim() || (field === 'name' ? t('Séance') : '');
           rerender();
         }
+      } else if (c === 'switch') {
+        // Rien n'est encore fait : on abandonne cette séance et on revient au choix
+        store.remove('workouts', w.id);
+        setParked(null);
+        ctx.rest.stop();
+        ctx.nextSet = null;
+        ctx.wake.disable();
+        ctx.go('/seance');
+        window.scrollTo(0, 0);
       } else if (c === 'date') {
         const r = await dateSheet(w, live);
         if (r) {

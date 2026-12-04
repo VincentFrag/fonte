@@ -1,6 +1,9 @@
 // Traductions anglaises. Clé : texte français de l'interface. Généré à partir de la liste des clés.
 /* eslint-disable */
 export default {
+  "Choisir une autre séance": "Choose another workout",
+  "Choisir la prochaine séance": "Choose the next workout",
+  "Changer de séance": "Switch workout",
   "À la maison": "At home",
   "Kettlebell": "Kettlebell",
   "Maison sans matériel": "Home, no equipment",
