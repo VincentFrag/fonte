@@ -183,6 +183,7 @@ export const EQUIPMENT = {
   machine: 'Machine',
   poulie: 'Poulie',
   pdc: 'Poids du corps',
+  kettlebell: 'Kettlebell',
   autre: 'Autre',
   duree: 'Durée (gainage, HIIT)',
   cardio: 'Cardio (durée et distance)',
@@ -235,6 +236,30 @@ export const CATALOG = [
   ['Mountain climbers', 'Corps entier', 'duree', 'Mountain climbers'],
   ['Jumping jacks', 'Corps entier', 'duree', 'Jumping jacks'],
   ['Montées de genoux', 'Corps entier', 'duree', 'High knees'],
+  ['Squat au poids du corps', 'Quadriceps', 'pdc', 'Bodyweight squat'],
+  ['Chaise murale', 'Quadriceps', 'duree', 'Wall sit'],
+  ['Pompes déclinées', 'Pectoraux', 'pdc', 'Decline push-ups'],
+  ['Pompes diamant', 'Triceps', 'pdc', 'Diamond push-ups'],
+  ['Dips sur chaise', 'Triceps', 'pdc', 'Chair dips'],
+  ['Pike push-ups', 'Épaules', 'pdc', 'Pike push-ups'],
+  ['Pont fessier unilatéral', 'Fessiers', 'pdc', 'Single-leg glute bridge'],
+  ['Superman', 'Dos', 'pdc', 'Superman'],
+  ['Crunch', 'Abdos', 'pdc', 'Crunch'],
+  ['Squat goblet', 'Quadriceps', 'halteres', 'Goblet squat'],
+  ['Développé couché haltères', 'Pectoraux', 'halteres', 'Dumbbell bench press'],
+  ['Soulevé de terre roumain haltères', 'Ischios', 'halteres', 'Dumbbell Romanian deadlift'],
+  ['Hip thrust haltère', 'Fessiers', 'halteres', 'Dumbbell hip thrust'],
+  ['Curl haltères', 'Biceps', 'halteres', 'Dumbbell curl'],
+  ['Extension triceps haltère', 'Triceps', 'halteres', 'Overhead triceps extension'],
+  ['Mollets haltères', 'Mollets', 'halteres', 'Dumbbell calf raise'],
+  ['Swing kettlebell', 'Fessiers', 'kettlebell', 'Kettlebell swing'],
+  ['Squat goblet kettlebell', 'Quadriceps', 'kettlebell', 'Kettlebell goblet squat'],
+  ['Soulevé de terre kettlebell', 'Ischios', 'kettlebell', 'Kettlebell deadlift'],
+  ['Développé militaire kettlebell', 'Épaules', 'kettlebell', 'Kettlebell press'],
+  ['Rowing kettlebell', 'Dos', 'kettlebell', 'Kettlebell row'],
+  ['Épaulé-jeté kettlebell', 'Corps entier', 'kettlebell', 'Kettlebell clean and press'],
+  ['Relevé turc', 'Corps entier', 'kettlebell', 'Turkish get-up'],
+  ['Russian twist', 'Abdos', 'kettlebell', 'Russian twist'],
   ['Course à pied', 'Cardio', 'cardio', 'Running'],
   ['Vélo', 'Cardio', 'cardio', 'Cycling'],
   ['Rameur', 'Cardio', 'cardio', 'Rowing machine'],
@@ -245,7 +270,7 @@ export const baseName = (row) => (lang() === 'en' ? row[3] : row[0]);
 registerNames(BASE_EXERCISES.map((r) => [r[0], r[3]]));
 
 export function defaultIncrement(equipment) {
-  return { barre: 2.5, halteres: 2, machine: 5, poulie: 2.5, pdc: 2.5 }[equipment] ?? 2.5;
+  return { barre: 2.5, halteres: 2, kettlebell: 4, machine: 5, poulie: 2.5, pdc: 2.5 }[equipment] ?? 2.5;
 }
 
 // ---------- 1RM estimé (formule d'Epley) ----------
