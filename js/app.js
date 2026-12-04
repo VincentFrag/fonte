@@ -19,7 +19,7 @@ import {
   renderAccount, renderSettings, renderBackup, renderHelp,
 } from './views/more.js';
 
-const APP_VERSION = '1.8.2';
+const APP_VERSION = '1.8.3';
 
 const routes = [
   [/^\/seance$/, renderSeance, 'seance'],
@@ -131,7 +131,7 @@ function render() {
     return;
   }
   // Premier lancement : l'écran de bienvenue (une seule fois, tant que l'app est vide)
-  if (path !== '/bienvenue' && needsWelcome()) {
+  if (path !== '/bienvenue' && path !== '/compte' && needsWelcome()) {
     location.hash = '/bienvenue';
     return;
   }
