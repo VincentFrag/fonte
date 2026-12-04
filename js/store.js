@@ -4,7 +4,7 @@
 import { cleanRow } from './clean.js';
 
 const DB_NAME = 'fonte';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export const TABLES = {
   exercises: {
@@ -23,7 +23,20 @@ export const TABLES = {
     key: 'day', conflict: 'user_id,day',
     columns: ['user_id', 'day', 'weight', 'updated_at', 'deleted'],
   },
+  // Tables facultatives (version 1.8) : elles demandent le script supabase/migration-1.8.sql.
+  // Tant qu'il n'est pas lancé, leurs données restent sur l'appareil.
+  measurements: {
+    key: 'id', conflict: 'user_id,id', optional: true,
+    columns: ['id', 'user_id', 'day', 'site', 'value', 'updated_at', 'deleted'],
+  },
+  settings: {
+    key: 'id', conflict: 'user_id,id', optional: true, noBackup: true,
+    columns: ['id', 'user_id', 'data', 'updated_at', 'deleted'],
+  },
 };
+
+// Tables facultatives absentes du serveur : leurs modifications ne comptent pas comme « en attente ».
+export const unavailable = new Set();
 
 const STORES = [...Object.keys(TABLES), 'meta'];
 
@@ -122,12 +135,19 @@ export function remove(table, key) {
   save(table, { ...r, deleted: true });
 }
 
+// Annule une suppression : la ligne supprimée (suppression logique) redevient visible.
+export function restore(table, key) {
+  const r = data[table].get(key);
+  if (!r || !r.deleted) return null;
+  return save(table, { ...r, deleted: false });
+}
+
 export function dirtyRows(table) {
   return [...data[table].values()].filter((r) => r._dirty);
 }
 
 export function pendingCount() {
-  return Object.keys(TABLES).reduce((n, t) => n + dirtyRows(t).length, 0);
+  return Object.keys(TABLES).reduce((n, t) => n + (unavailable.has(t) ? 0 : dirtyRows(t).length), 0);
 }
 
 // Après un envoi réussi : la ligne n'est plus « à synchroniser »,

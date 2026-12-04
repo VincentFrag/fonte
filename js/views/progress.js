@@ -3,7 +3,7 @@ import * as store from '../store.js';
 import * as calc from '../calc.js';
 import { esc, icon } from '../ui.js';
 import { lineChart, barList, columnChart } from '../charts.js';
-import { setText } from './common.js';
+import { setText, progressTabs } from './common.js';
 import { t, tp, dn } from '../i18n.js';
 
 const RANGES = [
@@ -37,17 +37,51 @@ export function renderProgress(view, ctx) {
     .filter((x) => x.b)
     .sort((a, b) => Date.parse(b.b.last) - Date.parse(a.b.last));
 
+  const goal = calc.settings().weekGoal;
+  const streak = (() => {
+    if (!goal) return 0;
+    const weeks = calc.workoutsPerWeek(52);
+    let i = weeks.length - 1;
+    if (weeks[i].count < goal) i--; // la semaine en cours n'est pas finie : elle ne casse pas la série
+    let n = 0;
+    for (; i >= 0 && weeks[i].count >= goal; i--) n++;
+    return n;
+  })();
+  const records = store.all('exercises')
+    .map((ex) => ({ ex, b: calc.bests(ex.id) }))
+    .filter((x) => x.b && x.b.mode === 'reps' && x.b.e1rm)
+    .sort((a, b) => Date.parse(b.b.e1rm.date) - Date.parse(a.b.e1rm.date));
+  let showAllRecords = false;
+
+  const recordsHtml = () => {
+    const list = showAllRecords ? records : records.slice(0, 6);
+    return `${list.map(({ ex, b }) => `<a class="list-row" href="#/progres/${ex.id}">
+        <span class="list-main">${esc(dn(ex.name))}<small>${esc(t('Battu {when}', { when: calc.relDays(b.e1rm.date) }))}</small></span>
+        <span class="list-value">${esc(calc.fmt0(b.e1rm.value))} kg<small>${t('1RM estimé')}</small></span>${icon('chevron', 'row-chevron')}</a>`).join('')}
+      ${records.length > 6 ? `<button class="btn ghost block" data-all-records>${showAllRecords ? t('Afficher moins') : t('Voir les {n} records', { n: records.length })}</button>` : ''}`;
+  };
+
   view.innerHTML = `
     ${ctx.pageHead(t('Progrès'))}
+    ${progressTabs('seances')}
     <div class="p-grid">
       <section class="block">
         <h2 class="block-title">${t('Cette semaine')}</h2>
+        ${goal ? `<div class="goal">
+          <div class="goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(week.count, goal)}"><span style="width:${Math.min(100, (week.count / goal) * 100)}%"></span></div>
+          <p class="goal-text">${esc(tp(week.count, '{n} séance sur {goal}', '{n} séances sur {goal}', { goal }))}${streak ? ` · ${esc(tp(streak, '{n} semaine de suite', '{n} semaines de suite'))}` : ''}</p>
+        </div>` : ''}
+        <div class="goal-set"><span>${t('Objectif par semaine')}</span>
+          <button class="icon-btn" data-goal="-1" aria-label="${esc(t('Une séance de moins'))}">−</button>
+          <strong>${goal ? goal : t('aucun')}</strong>
+          <button class="icon-btn" data-goal="1" aria-label="${esc(t('Une séance de plus'))}">+</button></div>
         <div class="figures">
           <div class="figure"><span class="fig-value">${week.count}</span><span class="fig-label">${tp(week.count, 'séance', 'séances')}</span></div>
           <div class="figure"><span class="fig-value">${week.sets}</span><span class="fig-label">${tp(week.sets, 'série', 'séries')}</span></div>
           <div class="figure"><span class="fig-value">${esc(calc.fmtTonnage(week.tonnage))}</span><span class="fig-label">${t('soulevés')}</span></div>
         </div>
       </section>
+      ${records.length ? `<section class="block"><h2 class="block-title">${t('Mes records')}</h2><div class="list" data-records>${recordsHtml()}</div></section>` : ''}
       <section class="block">
         <h2 class="block-title">${t('Séances par semaine')}</h2>
         <p class="block-sub">${t('12 dernières semaines, repérées par la date du lundi. Survole une colonne pour le détail.')}</p>
@@ -73,12 +107,25 @@ export function renderProgress(view, ctx) {
       </section>
     </div>`;
 
+  view.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-goal]');
+    if (g) {
+      calc.saveSettings({ weekGoal: Math.max(0, Math.min(14, (calc.settings().weekGoal || 0) + Number(g.dataset.goal))) });
+      ctx.render();
+      return;
+    }
+    if (e.target.closest('[data-all-records]')) {
+      showAllRecords = !showAllRecords;
+      view.querySelector('[data-records]').innerHTML = recordsHtml();
+    }
+  });
+
   columnChart(view.querySelector('[data-weeks]'), perWeek.map((p) => ({
     label: String(p.week.getDate()),
     value: p.count,
     title: tp(p.count, 'Semaine du {date} : {n} séance', 'Semaine du {date} : {n} séances', { date: calc.fmtShort(p.week) }),
   })));
-  barList(view.querySelector('[data-muscles]'), muscles.map(([m, n]) => ({ label: calc.muscleLabel(m), value: n })), {
+  barList(view.querySelector('[data-muscles]'), muscles.map(([m, n]) => ({ label: calc.muscleLabel(m), value: n, family: calc.muscleFamily(m) })), {
     empty: t('Aucune série cochée ces 7 derniers jours.'),
   });
 }

@@ -9,12 +9,17 @@ import { renderHistory, renderHistoryDetail } from './views/history.js';
 import { renderProgress, renderExerciseProgress } from './views/progress.js';
 import { renderBody } from './views/body.js';
 import { renderStretches } from './stretch.js';
+import { renderMeasures } from './views/measures.js';
+import { renderWelcome, needsWelcome } from './views/welcome.js';
+import { renderInstall } from './views/install.js';
+import { renderNews } from './views/news.js';
+import { hasUnseenNews } from './data/news.js';
 import {
   renderMore, renderExercises, renderTemplates, renderTemplateEdit,
   renderAccount, renderSettings, renderBackup, renderHelp,
 } from './views/more.js';
 
-const APP_VERSION = '1.7.1';
+const APP_VERSION = '1.8.0';
 
 const routes = [
   [/^\/seance$/, renderSeance, 'seance'],
@@ -23,7 +28,11 @@ const routes = [
   [/^\/historique\/([\w-]+)\/modifier$/, renderWorkoutEdit, 'historique'],
   [/^\/progres$/, renderProgress, 'progres'],
   [/^\/progres\/([\w-]+)$/, renderExerciseProgress, 'progres'],
-  [/^\/poids$/, renderBody, 'poids'],
+  [/^\/poids$/, renderBody, 'progres'],
+  [/^\/mensurations$/, renderMeasures, 'progres'],
+  [/^\/bienvenue$/, renderWelcome, 'seance'],
+  [/^\/installer$/, renderInstall, 'plus'],
+  [/^\/nouveautes$/, renderNews, 'plus'],
   [/^\/plus$/, renderMore, 'plus'],
   [/^\/exercices$/, renderExercises, 'plus'],
   [/^\/programmes$/, renderTemplates, 'plus'],
@@ -39,7 +48,6 @@ const NAV = [
   ['seance', 'Séance'],
   ['historique', 'Historique'],
   ['progres', 'Progrès'],
-  ['poids', 'Poids'],
   ['plus', 'Plus'],
 ];
 
@@ -62,6 +70,8 @@ export const ctx = {
   pageHead,
   rest: null, // défini plus bas
   wake: null,
+  installPrompt: null,
+  hasNews: () => hasUnseenNews(),
 };
 
 function syncLabel(s) {
@@ -118,6 +128,11 @@ function render() {
   }
   if (!match) {
     location.hash = '/seance';
+    return;
+  }
+  // Premier lancement : l'écran de bienvenue (une seule fois, tant que l'app est vide)
+  if (path !== '/bienvenue' && needsWelcome()) {
+    location.hash = '/bienvenue';
     return;
   }
   for (const a of document.querySelectorAll('[data-nav]')) {
@@ -291,6 +306,10 @@ const rest = {
       return;
     }
     bar.classList.remove('is-over');
+    const nx = $('[data-rest-next]', bar);
+    const info = ctx.nextSet?.();
+    nx.hidden = !info;
+    if (info && nx.textContent !== info.text) nx.textContent = info.text;
     $('.rest-time', bar).textContent = calc.fmtClock(left);
     $('.rest-progress', bar).style.transform = `scaleX(${Math.max(0, Math.min(1, left / this.state.duration))})`;
   },
@@ -319,9 +338,11 @@ ctx.wake = wake;
 
 // ---------- Thème ----------
 function applyTheme() {
-  const t = calc.settings().theme;
-  if (t === 'auto') document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.dataset.theme = t;
+  const { theme, accent } = calc.settings();
+  if (theme === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.dataset.theme = theme;
+  if (!accent || accent === 'blue') document.documentElement.removeAttribute('data-accent');
+  else document.documentElement.dataset.accent = accent;
 }
 
 // ---------- Service worker (hors ligne + mises à jour) ----------
@@ -500,7 +521,11 @@ function announceUpdate() {
   try {
     if (sessionStorage.getItem(UPDATED_KEY)) {
       sessionStorage.removeItem(UPDATED_KEY);
-      toast(t('Fonte mise à jour (version {v}).', { v: APP_VERSION }), { duration: 2500 });
+      toast(t('Fonte mise à jour (version {v}).', { v: APP_VERSION }), {
+        duration: 6000,
+        action: t('Nouveautés'),
+        onAction: () => ctx.go('/nouveautes'),
+      });
     }
   } catch {}
 }
@@ -519,13 +544,21 @@ function shell() {
     </div>
     <div id="rest-bar" class="rest-bar" hidden>
       <div class="rest-progress"></div>
-      <span class="rest-label">${t('Repos')}</span>
-      <span class="rest-time" aria-live="off">0:00</span>
+      <div class="rest-main">
+        <div class="rest-row"><span class="rest-label">${t('Repos')}</span><span class="rest-time" aria-live="off">0:00</span></div>
+        <button class="rest-next" data-rest-next hidden></button>
+      </div>
       <button class="rest-btn" data-rest="-15" aria-label="${t('Retirer 15 secondes')}">−15</button>
       <button class="rest-btn" data-rest="15" aria-label="${t('Ajouter 15 secondes')}">+15</button>
       <button class="rest-btn rest-skip" data-rest="stop">${t('Passer')}</button>
     </div>`;
   $('#rest-bar').addEventListener('click', (e) => {
+    if (e.target.closest('[data-rest-next]')) {
+      const n = ctx.nextSet?.();
+      ctx.go('/seance');
+      if (n) setTimeout(() => document.querySelector(`[data-set="${n.uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+      return;
+    }
     const b = e.target.closest('[data-rest]');
     if (!b) return;
     if (b.dataset.rest === 'stop') rest.stop();
@@ -560,9 +593,25 @@ async function start() {
   window.addEventListener('hashchange', render);
   for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlockAudio, { capture: true, passive: true });
   store.onChange((d) => {
+    if (d.remote && d.table === 'settings') {
+      // Réglages modifiés sur un autre appareil : on les applique ici
+      const lang0 = calc.settings().lang;
+      if (calc.applyRemoteSettings()) {
+        applyTheme();
+        if (calc.settings().lang !== lang0) ctx.applyLang();
+        else renderWhenIdle();
+      }
+      return;
+    }
     if (d.silent) return;
     if (d.remote || d.wipe) renderWhenIdle();
   });
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    ctx.installPrompt = e;
+    if (location.hash.startsWith('#/installer')) render();
+  });
+  window.addEventListener('appinstalled', () => { ctx.installPrompt = null; });
   sync.onStatus(updateSyncPills);
   store.onChange(() => updateSyncPills());
   document.addEventListener('visibilitychange', () => {

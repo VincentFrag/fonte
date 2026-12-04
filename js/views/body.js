@@ -1,9 +1,10 @@
 // Écran « Poids » : pesées, moyenne sur 7 jours, tendance.
 import * as store from '../store.js';
 import * as calc from '../calc.js';
-import { esc, icon, toast, confirmSheet } from '../ui.js';
+import { esc, icon, toast } from '../ui.js';
 import { lineChart } from '../charts.js';
 import { prefs, savePrefs, segmented, RANGES } from './progress.js';
+import { progressTabs } from './common.js';
 import { t, numInput } from '../i18n.js';
 
 export function renderBody(view, ctx) {
@@ -30,7 +31,8 @@ export function renderBody(view, ctx) {
     const shown = showAll ? list : list.slice(0, 10);
 
     view.innerHTML = `
-      ${ctx.pageHead(t('Poids'))}
+      ${ctx.pageHead(t('Progrès'))}
+      ${progressTabs('poids')}
       <form class="bw-form block" data-form>
         <label class="field bw-day"><span>${t('Date')}</span><input type="date" name="day" value="${today}" max="${today}"></label>
         <label class="field bw-weight"><span>${t('Poids (kg)')}</span>
@@ -102,11 +104,10 @@ export function renderBody(view, ctx) {
     }
     const d = e.target.closest('[data-del]');
     if (d) {
-      const ok = await confirmSheet(t('Supprimer la pesée'), t('Supprimer la pesée du {date} ?', { date: calc.fmtFull(calc.dayToDate(d.dataset.del)) }), { ok: t('Supprimer'), danger: true });
-      if (ok) {
-        store.remove('bodyweights', d.dataset.del);
-        draw();
-      }
+      const day = d.dataset.del;
+      store.remove('bodyweights', day);
+      toast(t('Pesée supprimée.'), { action: t('Annuler'), duration: 7000, onAction: () => { store.restore('bodyweights', day); draw(); } });
+      draw();
     }
   });
 

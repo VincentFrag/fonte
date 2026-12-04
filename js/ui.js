@@ -175,7 +175,10 @@ export function toast(message, { action, onAction, duration = 3500, kind = '' } 
 export function formData(root) {
   const out = {};
   for (const el of root.querySelectorAll('input[name], select[name], textarea[name]')) {
-    if (el.type === 'checkbox') out[el.name] = el.checked;
+    if (el.type === 'radio') {
+      if (el.checked) out[el.name] = el.value;
+      else if (!(el.name in out)) out[el.name] = '';
+    } else if (el.type === 'checkbox') out[el.name] = el.checked;
     else out[el.name] = el.value;
   }
   return out;

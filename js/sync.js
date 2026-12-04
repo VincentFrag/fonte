@@ -1,5 +1,6 @@
 // Synchronisation avec Supabase : envoi des modifications locales, puis lecture des nouveautés.
 import * as store from './store.js';
+import * as calc from './calc.js';
 
 const listeners = new Set();
 let client = null;
@@ -120,6 +121,11 @@ async function pullTable(table, userId) {
   if (max) await store.setMeta(cursorKey, max);
 }
 
+function isMissingTable(e) {
+  const msg = `${e?.code || ''} ${e?.message || ''}`;
+  return /PGRST205|42P01|PGRST204|schema cache|does not exist/i.test(msg);
+}
+
 async function run() {
   if (!client || !session) return;
   if (!navigator.onLine) {
@@ -135,8 +141,21 @@ async function run() {
   try {
     const userId = session.user.id;
     for (const t of Object.keys(store.TABLES)) {
-      await pushTable(t, userId);
-      await pullTable(t, userId);
+      if (!store.TABLES[t].optional) {
+        await pushTable(t, userId);
+        await pullTable(t, userId);
+        continue;
+      }
+      // Table facultative : si le script SQL n'a pas été lancé, on la saute sans erreur
+      try {
+        await pushTable(t, userId);
+        await pullTable(t, userId);
+        store.unavailable.delete(t);
+        if (t === 'settings') calc.afterSettingsSync();
+      } catch (e) {
+        if (!isMissingTable(e)) throw e;
+        store.unavailable.add(t);
+      }
     }
     state.lastSync = new Date();
     setStatus('ok');
