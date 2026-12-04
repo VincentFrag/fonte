@@ -1,6 +1,7 @@
 // Traductions anglaises. Clé : texte français de l'interface. Généré à partir de la liste des clés.
 /* eslint-disable */
 export default {
+  "Mettre de côté et changer de séance": "Set aside and switch workout",
   "Où t’entraînes-tu ?": "Where are you training?",
   "À la salle": "At the gym",
   "Aucune séance à la maison pour l’instant.": "No home workouts yet.",

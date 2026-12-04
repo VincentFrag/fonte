@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.10.2',
+    date: '2026-12-04',
+    fr: ['Dans une séance en cours, un bouton « Changer de séance » en haut : si rien n’est fait elle est abandonnée, sinon elle est gardée de côté pour plus tard.'],
+    en: ['In a workout in progress, a “Switch workout” button at the top: if nothing is done it is dropped, otherwise it is set aside for later.'],
+  },
+  {
     v: '1.10.1',
     date: '2026-12-04',
     fr: ['À la salle, toutes tes séances sont proposées ; à la maison, seulement celles qui se font sans barre, machine ni poulie.'],
