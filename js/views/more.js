@@ -7,6 +7,7 @@ import { sortedExercises, exerciseListHtml, editExercise, pickExercise, addBaseE
 import { requestStart } from './workout.js';
 import * as presets from '../presets.js';
 import { t, tp, lang, numInput, dn } from '../i18n.js';
+import { isStandalone } from './install.js';
 
 export function renderMore(view, ctx) {
   const nEx = store.all('exercises').length;
@@ -19,6 +20,8 @@ export function renderMore(view, ctx) {
       <a class="list-row" href="#/exercices"><span class="list-main">${t('Exercices')}<small>${tp(nEx, '{n} exercice', '{n} exercices')}</small></span>${icon('chevron', 'row-chevron')}</a>
       <a class="list-row" href="#/programmes"><span class="list-main">${t('Programmes')}<small>${tp(nTpl, '{n} programme', '{n} programmes')}</small></span>${icon('chevron', 'row-chevron')}</a>
       <a class="list-row" href="#/etirements"><span class="list-main">${t('Étirements')}<small>${t('Routine guidée, 30 secondes par étirement')}</small></span>${icon('chevron', 'row-chevron')}</a>
+      ${isStandalone() ? '' : `<a class="list-row" href="#/installer"><span class="list-main">${t('Installer sur ton téléphone')}<small>${t('Fonte s’ouvre en plein écran, même sans réseau')}</small></span>${icon('chevron', 'row-chevron')}</a>`}
+      <a class="list-row" href="#/nouveautes"><span class="list-main">${t('Nouveautés')}${ctx.hasNews() ? '<span class="new-dot" aria-label="' + esc(t('nouveau')) + '"></span>' : ''}<small>${t('Ce qui a changé dans chaque version')}</small></span>${icon('chevron', 'row-chevron')}</a>
       <a class="list-row" href="#/compte"><span class="list-main">${t('Compte et synchronisation')}<small>${esc(account)}</small></span>${icon('chevron', 'row-chevron')}</a>
       <a class="list-row" href="#/reglages"><span class="list-main">${t('Réglages')}<small>${t('Langue, repos, barre et disques, écran, thème')}</small></span>${icon('chevron', 'row-chevron')}</a>
       <a class="list-row" href="#/sauvegarde"><span class="list-main">${t('Sauvegarde')}<small>${t('Exporter ou importer tes données')}</small></span>${icon('chevron', 'row-chevron')}</a>
@@ -299,10 +302,10 @@ export function renderTemplateEdit(view, ctx, id) {
         const copy = store.save('templates', { ...tpl, id: store.uuid(), name: t('{name} (copie)', { name: dn(tpl.name) }), position: store.all('templates').length });
         ctx.go(`/programmes/${copy.id}`);
       } else if (c === 'del') {
-        if (await confirmSheet(t('Supprimer le programme'), t('Supprimer « {name} » ? Tes séances passées sont conservées.', { name: dn(tpl.name) }), { ok: t('Supprimer'), danger: true })) {
-          store.remove('templates', tpl.id);
-          ctx.go('/programmes');
-        }
+        dirty = false;
+        store.remove('templates', tpl.id);
+        toast(t('« {name} » supprimé.', { name: dn(tpl.name) }), { action: t('Annuler'), duration: 7000, onAction: () => { store.restore('templates', tpl.id); ctx.render(); } });
+        ctx.go('/programmes');
       }
     }
   });
@@ -439,6 +442,8 @@ export function renderAccount(view, ctx) {
 }
 
 // ---------- Réglages ----------
+const ACCENTS = [['blue', 'Bleu', '#1F5BB8'], ['orange', 'Orange', '#D9660F'], ['violet', 'Violet', '#6D47C4'], ['teal', 'Turquoise', '#0F766E'], ['rose', 'Rose', '#B4235F']];
+
 export function renderSettings(view, ctx) {
   const s = calc.settings();
   const opt = (v, cur, label) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${label}</option>`;
@@ -454,6 +459,7 @@ export function renderSettings(view, ctx) {
         <small>${t('Les exercices et programmes du catalogue s’affichent dans la langue choisie, même ceux déjà créés. Les noms que tu as inventés restent tels quels.')}</small></label>
       <h2 class="block-title">${t('Séance')}</h2>
       <label class="field"><span>${t('Repos par défaut (secondes)')}</span><input name="rest" inputmode="numeric" value="${s.rest}"></label>
+      <label class="field"><span>${t('Objectif de séances par semaine')}</span><input name="weekGoal" inputmode="numeric" value="${s.weekGoal ?? 3}"><small>${t('0 pour ne pas afficher d’objectif.')}</small></label>
       <label class="switch"><input type="checkbox" name="showRir" ${s.showRir ? 'checked' : ''}><span>${t('Afficher la colonne RIR')}<small>${t('Répétitions en réserve : combien de reps tu aurais encore pu faire. 0 = échec.')}</small></span></label>
       <label class="switch"><input type="checkbox" name="sound" ${s.sound ? 'checked' : ''}><span>${t('Son à la fin du repos')}<small>${t('Sur iPhone, le son ne joue que si l’app est au premier plan et le mode silencieux désactivé. L’iPhone ne permet pas la vibration aux sites : l’écran clignote en vert à la place.')}</small></span></label>
       <button type="button" class="btn small test-sound" data-test-sound>${icon('play')}<span>${t('Tester le son')}</span></button>
@@ -464,12 +470,16 @@ export function renderSettings(view, ctx) {
       <label class="field"><span>${t('Disques disponibles (kg, séparés par des espaces)')}</span><input name="plates" value="${esc(s.plates.map((p) => numInput(p)).join(' '))}">
         <small>${t('Sert à afficher les disques à charger de chaque côté pour les exercices à la barre.')}</small></label>
       <h2 class="block-title">${t('Affichage')}</h2>
+      <div class="field"><span>${t('Couleur d’accent')}</span>
+        <div class="accent-picker" role="radiogroup" aria-label="${esc(t('Couleur d’accent'))}">${ACCENTS.map(([id, label, hex]) => `
+          <label class="accent-opt"><input type="radio" name="accent" value="${id}" ${(s.accent || 'blue') === id ? 'checked' : ''}><span class="accent-dot" style="background:${hex}"></span><span class="accent-name">${esc(t(label))}</span></label>`).join('')}</div>
+        <small>${t('Le vert reste réservé aux séries faites, et le jaune aux records.')}</small></div>
       <label class="field"><span>${t('Thème')}</span><select name="theme">
         ${opt('auto', s.theme, t('Comme l’appareil'))}
         ${opt('light', s.theme, t('Clair'))}
         ${opt('dark', s.theme, t('Sombre'))}
       </select></label>
-      <p class="fine">${t('Les réglages sont propres à chaque appareil.')}</p>
+      <p class="fine">${sync.isSignedIn() ? t('Le son et l’écran allumé sont propres à chaque appareil. Le reste suit ton compte.') : t('Les réglages sont propres à chaque appareil.')}</p>
     </form>`;
   view.addEventListener('change', () => {
     const f = formData(view.querySelector('[data-form]'));
@@ -479,6 +489,8 @@ export function renderSettings(view, ctx) {
       lang: f.lang,
       rest: Math.max(5, Math.round(calc.parseNum(f.rest) || 120)),
       showRir: f.showRir,
+      weekGoal: Math.max(0, Math.min(14, Math.round(calc.parseNum(f.weekGoal) ?? 3))),
+      accent: f.accent || 'blue',
       sound: f.sound,
       wakeLock: f.wakeLock,
       bar: calc.parseNum(f.bar) ?? 20,
@@ -554,7 +566,7 @@ export function renderBackup(view, ctx) {
     const stamp = calc.localDay();
     if (e.target.closest('[data-json]')) {
       const out = { app: 'fonte', version: 1, exported_at: new Date().toISOString() };
-      for (const tb of Object.keys(store.TABLES)) {
+      for (const tb of Object.keys(store.TABLES).filter((x) => !store.TABLES[x].noBackup)) {
         out[tb] = store.all(tb).map((r) => {
           const o = {};
           for (const c of store.TABLES[tb].columns) if (c !== 'user_id') o[c] = r[c] ?? null;
@@ -593,7 +605,7 @@ export function renderBackup(view, ctx) {
       const data = JSON.parse(await input.files[0].text());
       if (data.app !== 'fonte') throw new Error(t('Ce fichier ne vient pas de Fonte.'));
       let n = 0;
-      for (const tb of Object.keys(store.TABLES)) if (Array.isArray(data[tb])) n += store.importRows(tb, data[tb]);
+      for (const tb of Object.keys(store.TABLES).filter((x) => !store.TABLES[x].noBackup)) if (Array.isArray(data[tb])) n += store.importRows(tb, data[tb]);
       toast(n ? tp(n, '{n} élément importé.', '{n} éléments importés.') : t('Rien de nouveau dans ce fichier.'));
     } catch (err) {
       toast(t('Import impossible : {msg}', { msg: err.message }), { kind: 'error', duration: 6000 });
@@ -621,6 +633,16 @@ const TUTO_FILES = {
   },
 };
 
+const FAQ = [
+  ['Dois-je compter le poids de la barre ?', 'Oui. Pour un exercice à la barre, saisis la charge totale : la barre plus les disques. Fonte n’ajoute pas la barre, et un 0 ne compte pas dans le volume. Pour les tractions et les dips, saisis seulement le lest : le poids du corps s’ajoute tout seul.'],
+  ['Pourquoi n’ai-je pas de bip quand l’écran est verrouillé ?', 'Sur iPhone, un site ne peut pas sonner ni vibrer en arrière-plan. Le bip et le clignotement vert ne marchent que si Fonte est ouverte. Garde l’écran allumé dans Plus > Réglages.'],
+  ['Comment quitter une séance sans la perdre ?', 'Touche la flèche Retour ou « Reprendre plus tard » : la séance reste sur l’onglet Séance. « Annuler la séance » la supprime sans rien enregistrer.'],
+  ['Comment enchaîner deux exercices ?', 'Dans le menu ⋯ d’un exercice, choisis « Superset avec l’exercice suivant ». Le repos ne démarre qu’après le second.'],
+  ['Comment annuler une suppression ?', 'Après avoir supprimé une séance, un programme, une pesée ou une mesure, touche « Annuler » dans le message qui apparaît en bas, pendant quelques secondes.'],
+  ['Comment retrouver mes données sur un autre téléphone ?', 'Connecte-toi au même compte dans Plus > Compte et synchronisation. Séances, programmes, poids et réglages suivent. Sans compte, tout reste sur l’appareil : pense à la sauvegarde dans Plus > Sauvegarde.'],
+  ['Où saisir mon tour de bras ou de taille ?', 'Dans Progrès > Mensurations. Elles ont leur courbe, comme le poids.'],
+];
+
 export function renderHelp(view, ctx) {
   view.innerHTML = `
     ${ctx.pageHead(t('Aide et tutoriels'), { back: '/plus' })}
@@ -629,6 +651,8 @@ export function renderHelp(view, ctx) {
       <button class="list-row" data-tuto="${id}"><span class="tuto-thumb">${icon('play')}</span>
         <span class="list-main">${esc(t(title))}<small>${esc(t(desc))}</small></span>${icon('chevron', 'row-chevron')}</button>`).join('')}
     </div>
+    <h2 class="block-title faq-title">${t('Questions fréquentes')}</h2>
+    <div class="faq">${FAQ.map(([q, a]) => `<details><summary>${esc(t(q))}</summary><p>${esc(t(a))}</p></details>`).join('')}</div>
     <section class="block soft">
       <p>${t('Pour voir comment faire un exercice, touche <strong>Voir la technique</strong> sous son nom pendant une séance. Tu peux aussi enregistrer ta propre vidéo de référence dans la fiche de l’exercice (<strong>Plus > Exercices</strong>).')}</p>
     </section>`;

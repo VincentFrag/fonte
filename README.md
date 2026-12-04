@@ -121,13 +121,17 @@ Ces vidéos sont aussi dans l'app : **Plus > Aide et tutoriels**.
 7. **Exercices en durée** (gainage, HIIT) : touche **Lancer le minuteur**. Il enchaîne efforts et récups avec des signaux sonores et coche les séries tout seul. Dans un programme, le menu **⋯** d'un exercice permet de l'**enchaîner en circuit** avec ses voisins : le minuteur tourne alors entre eux, tour après tour.
 8. **Cardio** : saisis la durée en minutes et la distance en km ; l'app calcule l'allure et la vitesse.
 9. **Étirements** : à la fin d'une séance, l'écran récapitulatif propose une routine adaptée (30 secondes par étirement, de chaque côté si besoin). Tu la retrouves aussi dans **Plus > Étirements**.
-10. **Poids** : pèse-toi le matin, à jeun. Regarde la moyenne 7 jours et la tendance, pas la pesée du jour.
+10. **Poids** : pèse-toi le matin, à jeun. Regarde la moyenne 7 jours et la tendance, pas la pesée du jour. Le poids est dans l'onglet **Progrès**, à côté des **Mensurations** (tour de taille, bras, cuisse…).
+11. **Gagner du temps en séance** : Entrée sur les répétitions valide la série. Sous la série à faire, les boutons **− / +** règlent la charge et les répétitions. Le menu **⋯** d'un exercice propose un **échauffement automatique** (exercices à la barre) et le **superset**. Après une séance, **Refaire cette séance** la relance avec les dernières charges. Une suppression se rattrape avec **Annuler**, en bas de l'écran.
+12. **Réglages utiles** : **Plus > Réglages** permet de choisir la couleur d'accent et l'objectif de séances par semaine (affiché dans **Progrès**).
 
 ---
 
 ## Mises à jour
 
 **Récupérer les nouvelles versions de Fonte.** Quand le dépôt d'origine évolue, ton dépôt affiche « This branch is X commits behind ». Clique sur **Sync fork**, puis **Update branch**. Ton `config.js` est conservé.
+
+**Version 1.8 : mensurations et réglages synchronisés.** Sans rien faire, Fonte 1.8 marche comme avant : les mensurations et les réglages restent seulement sur l'appareil. Pour qu'ils suivent ton compte d'un appareil à l'autre, colle le contenu de `supabase/migration-1.8.sql` dans **SQL Editor** et clique sur **Run**. Le script crée deux tables protégées (chaque compte ne voit que ses lignes), ne supprime rien et peut être relancé sans risque.
 
 **Mises à jour qui demandent un script SQL.** Certaines versions ajoutent une colonne à la base. Le dossier `supabase/` contient alors un fichier `migration-X.Y.sql` : si tu avais installé Fonte avant cette version, colle-le dans **SQL Editor** et clique sur **Run** avant de faire **Sync fork**. Une nouvelle installation n'en a pas besoin, `schema.sql` contient déjà tout.
 

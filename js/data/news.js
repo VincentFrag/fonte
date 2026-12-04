@@ -1,0 +1,73 @@
+// Nouveautés affichées dans Plus > Nouveautés. Ajoute une entrée EN TÊTE à chaque version visible
+// par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
+export const NEWS = [
+  {
+    v: '1.8.0',
+    date: '2026-12-04',
+    fr: [
+      'Entrée sur les répétitions valide la série et lance le repos.',
+      'La prochaine série est mise en surbrillance, avec des boutons − et + pour la charge et les répétitions.',
+      'La barre de repos indique ce qui vient ensuite. Les exercices terminés se replient.',
+      'Superset, échauffement automatique pour les exercices à la barre.',
+      'Refaire une séance passée en un geste, et la prochaine séance proposée en grand sur l’accueil.',
+      'Historique avec calendrier et filtres. Progrès avec records et objectif de la semaine.',
+      'Poids et nouvelles mensurations réunis dans Progrès.',
+      'Annuler une suppression pendant quelques secondes.',
+      'Écran de bienvenue, page d’installation, couleur d’accent au choix, contours plus lisibles.',
+      'Réglages synchronisés entre appareils (script SQL à lancer, voir le guide).',
+    ],
+    en: [
+      'Enter on the reps field completes the set and starts the rest.',
+      'The next set is highlighted, with − and + buttons for weight and reps.',
+      'The rest bar shows what comes next. Finished exercises fold away.',
+      'Supersets, and automatic warm-up sets for barbell exercises.',
+      'Redo a past workout in one tap, and the next workout suggested on the home screen.',
+      'History with a calendar and filters. Progress with records and a weekly goal.',
+      'Weight and new measurements now live together in Progress.',
+      'Undo a deletion for a few seconds.',
+      'Welcome screen, install page, accent colour of your choice, clearer outlines.',
+      'Settings synced between devices (SQL script to run, see the guide).',
+    ],
+  },
+  {
+    v: '1.7.1',
+    date: '2026-11-16',
+    fr: ['Fonte ne touche plus aux données des autres apps publiées sur le même site.'],
+    en: ['Fonte no longer touches the data of other apps published on the same site.'],
+  },
+  {
+    v: '1.7.0',
+    date: '2026-11-16',
+    fr: [
+      'Bouton Retour pour garder une séance en cours, et Annuler la séance.',
+      'Onglets Programmes et Exercices pour démarrer, avec choix de plusieurs exercices.',
+      'Étirements sur demande, 30 secondes chacun.',
+      'Bip de fin de repos réparé sur iPhone, et bouton Tester le son.',
+    ],
+    en: [
+      'Back button to keep a workout in progress, and Cancel workout.',
+      'Programs and Exercises tabs to start, with several exercises at once.',
+      'Stretches on demand, 30 seconds each.',
+      'End-of-rest beep fixed on iPhone, plus a Test sound button.',
+    ],
+  },
+];
+
+const SEEN_KEY = 'fonte-newsSeen';
+
+export function latestNews() {
+  return NEWS[0]?.v || null;
+}
+
+export function newsSeen() {
+  try { return localStorage.getItem(SEEN_KEY); } catch { return null; }
+}
+
+export function markNewsSeen() {
+  try { localStorage.setItem(SEEN_KEY, latestNews() || ''); } catch {}
+}
+
+// Pastille « nouveau » : vraie tant que la dernière entrée n'a pas été ouverte
+export function hasUnseenNews() {
+  return newsSeen() !== latestNews();
+}

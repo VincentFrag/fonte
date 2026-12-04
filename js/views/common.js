@@ -5,6 +5,13 @@ import { esc, icon, openSheet, formData, toast } from '../ui.js';
 import { t, tp, lang, numInput, dn, nameVariants } from '../i18n.js';
 import * as presets from '../presets.js';
 
+// Onglets de la partie Progrès : séances, poids, mensurations
+export function progressTabs(active) {
+  const tabs = [['seances', '/progres', t('Séances')], ['poids', '/poids', t('Poids')], ['mesures', '/mensurations', t('Mensurations')]];
+  return `<nav class="tabs three" aria-label="${esc(t('Progrès'))}">${tabs
+    .map(([id, href, label]) => `<a class="tab" href="#${href}" ${id === active ? 'aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</nav>`;
+}
+
 export function sortedExercises() {
   return store.all('exercises').sort((a, b) => dn(a.name).localeCompare(dn(b.name), lang()));
 }
@@ -21,7 +28,7 @@ function groupByMuscle(list) {
 
 export function exerciseListHtml(list, { attr = 'data-pick' } = {}) {
   return groupByMuscle(list)
-    .map(([m, l]) => `<div class="ex-group"><h3 class="group-title">${esc(calc.muscleLabel(m))}</h3>${l
+    .map(([m, l]) => `<div class="ex-group" data-m="${calc.muscleFamily(m)}"><h3 class="group-title">${esc(calc.muscleLabel(m))}</h3>${l
       .map((ex) => `<button class="list-row" ${attr}="${ex.id}"><span class="list-main">${esc(dn(ex.name))}</span><span class="list-meta">${esc(calc.equipLabel(ex.equipment))}${ex.equipment === 'barre' && ex.bar_weight != null ? ` ${esc(calc.fmt(ex.bar_weight))} kg` : ''}</span></button>`)
       .join('')}</div>`)
     .join('');
@@ -54,7 +61,7 @@ function entriesHtml(list, selected) {
   const groups = new Map();
   for (const m of calc.MUSCLES) groups.set(m, []);
   for (const e of list) groups.get(calc.MUSCLES.includes(e.muscle) ? e.muscle : 'Autre').push(e);
-  return [...groups.entries()].filter(([, l]) => l.length).map(([m, l]) => `<div class="ex-group"><h3 class="group-title">${esc(calc.muscleLabel(m))}</h3>${l.map((e) => {
+  return [...groups.entries()].filter(([, l]) => l.length).map(([m, l]) => `<div class="ex-group" data-m="${calc.muscleFamily(m)}"><h3 class="group-title">${esc(calc.muscleLabel(m))}</h3>${l.map((e) => {
     const n = selected ? selected.indexOf(e.key) + 1 : 0;
     return `<button class="list-row ${selected ? 'pick-row' : ''}" data-pick="${esc(e.key)}" ${selected ? `aria-pressed="${n ? 'true' : 'false'}"` : ''}>
       ${selected ? `<span class="pick-box" aria-hidden="true">${n || ''}</span>` : ''}
