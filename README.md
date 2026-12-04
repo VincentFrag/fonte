@@ -102,8 +102,8 @@ Fonte suit la langue de ton appareil : français si l'appareil est en français,
 | Ajouter un programme tout fait | Faire une séance | Le minuteur HIIT |
 |:---:|:---:|:---:|
 | ![Ajouter un programme tout fait](docs/tutos/1-programme-tout-fait.gif) | ![Faire une séance](docs/tutos/2-faire-une-seance.gif) | ![Le minuteur HIIT](docs/tutos/3-minuteur-hiit.gif) |
-| **Suivre sa progression** | **Ajouter ta vidéo de référence** | |
-| ![Suivre sa progression](docs/tutos/4-progression.gif) | ![Ajouter ta vidéo de référence](docs/tutos/5-video-de-reference.gif) | |
+| **Suivre sa progression** | **Ajouter ta vidéo de référence** | **Gagner du temps en séance** |
+| ![Suivre sa progression](docs/tutos/4-progression.gif) | ![Ajouter ta vidéo de référence](docs/tutos/5-video-de-reference.gif) | ![Gagner du temps en séance](docs/tutos/6-gagner-du-temps.gif) |
 
 Ces vidéos sont aussi dans l'app : **Plus > Aide et tutoriels**.
 
