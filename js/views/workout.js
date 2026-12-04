@@ -117,6 +117,25 @@ export async function requestStart(ctx, { templateId = null, exerciseIds = [], f
   startWorkout(ctx, templateId, exerciseIds, fromWorkout);
 }
 
+// Détail d'une séance type avant de la démarrer
+async function previewTemplate(tpl) {
+  const line = (it) => {
+    const name = esc(dn(store.getAny('exercises', it.exercise_id)?.name) || '?');
+    if (it.target_t != null) return `${name} <span>${it.sets} × ${esc(calc.fmtSec(it.target_t))}</span>`;
+    if (it.rep_min != null) return `${name} <span>${it.sets} × ${it.rep_min}${it.rep_max !== it.rep_min ? `–${it.rep_max}` : ''}</span>`;
+    return name;
+  };
+  return openSheet({
+    title: dn(tpl.name),
+    wide: true,
+    body: `<div class="catalog-tpl"><ul>${(tpl.items || []).map((it) => `<li>${line(it)}</li>`).join('') || `<li>${t('Aucun exercice')}</li>`}</ul></div>`,
+    actions: [
+      { label: t('Retour'), value: false },
+      { label: t('Démarrer'), kind: 'primary', value: true },
+    ],
+  });
+}
+
 // ---------- Choix de la séance ----------
 const TAB_KEY = 'fonte-start-tab';
 const PLACE_KEY = 'fonte-place';
@@ -251,9 +270,10 @@ function renderStart(view, ctx, paused) {
   };
 
   async function addCatalog() {
-    const p = await catalogSheet();
-    if (!p) return;
-    const created = presets.addProgram(p);
+    const pick = await catalogSheet();
+    if (!pick) return;
+    const { p } = pick;
+    const created = presets.addProgram(p, pick.only);
     // À la maison, un programme de salle resterait caché : on bascule sur « salle »
     if (place === 'maison' && created.some(isGym)) {
       try { localStorage.setItem(PLACE_KEY, 'salle'); } catch {}
@@ -341,7 +361,13 @@ function renderStart(view, ctx, paused) {
     }
     const b = e.target.closest('[data-start]');
     if (!b) return;
-    requestStart(ctx, { templateId: b.dataset.start === 'free' ? null : b.dataset.start });
+    const id = b.dataset.start === 'free' ? null : b.dataset.start;
+    // Une carte de la liste montre d'abord le détail : on choisit ensuite de démarrer ou non
+    if (id && b.matches('.tpl')) {
+      const tpl = store.get('templates', id);
+      if (tpl && !(await previewTemplate(tpl))) return;
+    }
+    requestStart(ctx, { templateId: id });
   });
 
   draw();

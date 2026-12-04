@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.11.0',
+    date: '2026-12-04',
+    fr: ['Un programme de la liste s’ouvre d’abord avec son détail : tu choisis ensuite de démarrer ou de revenir.', 'Pour un programme tout fait, tu coches les séances que tu veux ajouter au lieu de tout recevoir.'],
+    en: ['A program in the list now opens with its details first: you then choose to start or go back.', 'For a ready-made program, you tick the workouts you want instead of getting them all.'],
+  },
+  {
     v: '1.10.5',
     date: '2026-12-04',
     fr: ['Écran Séance allégé : un seul bouton « Ajouter un programme » (tout fait ou le tien) et plus de bouton en double sur la suggestion.'],
