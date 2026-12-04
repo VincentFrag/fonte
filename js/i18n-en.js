@@ -1,6 +1,10 @@
 // Traductions anglaises. Clé : texte français de l'interface. Généré à partir de la liste des clés.
 /* eslint-disable */
 export default {
+  "Où t’entraînes-tu ?": "Where are you training?",
+  "À la salle": "At the gym",
+  "Aucune séance à la maison pour l’instant.": "No home workouts yet.",
+  "Aucune séance à la salle pour l’instant.": "No gym workouts yet.",
   "Choisir une autre séance": "Choose another workout",
   "Choisir la prochaine séance": "Choose the next workout",
   "Changer de séance": "Switch workout",

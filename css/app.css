@@ -908,6 +908,7 @@ body.rest-flash::after {
 .set.is-next .set-num { background: var(--accent); color: var(--accent-ink); }
 
 /* Onglets de la partie Progrès (liens) */
+.place-tabs { margin-bottom: 14px; }
 .tabs.three { grid-template-columns: repeat(3, 1fr); }
 a.tab { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 a.tab[aria-current='page'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 24, 28, .12); }

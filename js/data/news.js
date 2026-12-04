@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.10.0',
+    date: '2026-12-04',
+    fr: ['Salle ou maison : un sélecteur en haut de l’écran Séance affiche seulement les séances de l’endroit où tu t’entraînes. Ton choix est retenu.'],
+    en: ['Gym or home: a switch at the top of the Workout screen shows only the workouts for where you are training. Your choice is remembered.'],
+  },
+  {
     v: '1.9.1',
     date: '2026-12-04',
     fr: ['Changer de séance sans rien annuler : « Choisir une autre séance » sur l’accueil, et « Changer de séance » dans le menu d’une séance pas encore commencée.'],
