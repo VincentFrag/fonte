@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.10.1',
+    date: '2026-12-04',
+    fr: ['À la salle, toutes tes séances sont proposées ; à la maison, seulement celles qui se font sans barre, machine ni poulie.'],
+    en: ['At the gym, all your workouts are shown; at home, only the ones that need no barbell, machine or cable.'],
+  },
+  {
     v: '1.10.0',
     date: '2026-12-04',
     fr: ['Salle ou maison : un sélecteur en haut de l’écran Séance affiche seulement les séances de l’endroit où tu t’entraînes. Ton choix est retenu.'],
