@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.8.3',
+    date: '2026-12-04',
+    fr: ['« J’ai déjà un compte » fonctionne de nouveau sur l’écran de bienvenue.', 'Un appareil neuf ne remplace plus la couleur et les réglages d’un autre appareil.'],
+    en: ['“I already have an account” works again on the welcome screen.', 'A new device no longer overwrites the colour and settings of another device.'],
+  },
+  {
     v: '1.8.2',
     date: '2026-12-04',
     fr: ['Tutoriels vidéo refaits pour la 1.8, avec un nouveau : Gagner du temps en séance.'],
