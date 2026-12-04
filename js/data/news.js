@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.10.5',
+    date: '2026-12-04',
+    fr: ['Écran Séance allégé : un seul bouton « Ajouter un programme » (tout fait ou le tien) et plus de bouton en double sur la suggestion.'],
+    en: ['Lighter Workout screen: a single “Add a program” button (ready-made or your own) and no duplicate button on the suggestion.'],
+  },
+  {
     v: '1.10.4',
     date: '2026-12-04',
     fr: ['La séance proposée sur l’accueil devient une simple suggestion, plus discrète.'],

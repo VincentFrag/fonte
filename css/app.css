@@ -913,7 +913,7 @@ body.rest-flash::after {
   border: 1px dashed var(--line-strong); border-radius: 12px; background: transparent; color: var(--ink-2);
   font-weight: 600; font-size: 15px;
 }
-.add-prog { display: grid; gap: 8px; margin: 4px 0 14px; }
+.add-prog { margin: 4px 0 14px; }
 .place-tabs { margin-bottom: 14px; }
 .tabs.three { grid-template-columns: repeat(3, 1fr); }
 a.tab { display: flex; align-items: center; justify-content: center; text-decoration: none; }

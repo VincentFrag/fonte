@@ -119,19 +119,8 @@ export async function requestStart(ctx, { templateId = null, exerciseIds = [], f
 
 // ---------- Choix de la séance ----------
 const TAB_KEY = 'fonte-start-tab';
-const NEXT_KEY = 'fonte-next-tpl';
 const PLACE_KEY = 'fonte-place';
 const GYM_EQUIP = ['barre', 'machine', 'poulie'];
-// Séance choisie à la main comme « prochaine » : valable jusqu'à la prochaine séance terminée
-function pickedNext(doneCount) {
-  try {
-    const o = JSON.parse(localStorage.getItem(NEXT_KEY) || 'null');
-    return o && o.n === doneCount ? o.id : null;
-  } catch { return null; }
-}
-function setPickedNext(id, doneCount) {
-  try { localStorage.setItem(NEXT_KEY, JSON.stringify({ id, n: doneCount })); } catch { /* sans stockage */ }
-}
 
 function renderStart(view, ctx, paused) {
   const templates = store.all('templates')
@@ -178,8 +167,6 @@ function renderStart(view, ctx, paused) {
   // Prochaine séance : celle qui suit la dernière faite dans l'ordre des programmes du même lieu
   const computeNext = () => {
     if (!shown.length) return null;
-    const picked = shown.find((x) => x.id === pickedNext(done.length));
-    if (picked) return picked;
     for (let i = done.length - 1; i >= 0; i--) {
       const k = shown.findIndex((x) => x.id === done[i].template_id);
       if (k >= 0) return shown[(k + 1) % shown.length];
@@ -200,7 +187,6 @@ function renderStart(view, ctx, paused) {
       <span class="next-name">${esc(dn(nextTpl.name))}</span>
       <span class="next-list">${esc(exNames(nextTpl).slice(0, 5).join(', '))}${exNames(nextTpl).length > 5 ? `, +${exNames(nextTpl).length - 5}` : ''}</span>
       <button class="btn" data-start="${nextTpl.id}">${icon('play')}<span>${t('Démarrer')}</span></button>
-      ${shown.length > 1 ? `<button class="btn ghost" data-change-next>${t('Choisir une autre séance')}</button>` : ''}
     </section>` : ''}
     ${shown.length ? `<h2 class="block-title">${t('Tous les programmes')}</h2><div class="tpl-grid">
       ${shown.map((tpl) => {
@@ -216,10 +202,7 @@ function renderStart(view, ctx, paused) {
         </div>`;
       }).join('')}
     </div>` : templates.length ? '' : `<p class="hint-text">${t('Un programme prépare tes séances : exercices, nombre de séries, fourchette de répétitions et repos.')} <button class="link-btn" data-add-prog>${t('Ajouter un programme tout fait')}</button> · <button class="link-btn" data-new-prog>${t('Créer le mien')}</button></p>`}
-    ${templates.length ? `<div class="add-prog">
-      <button class="btn" data-add-prog>${icon('add')}<span>${t('Ajouter un programme tout fait')}</span></button>
-      <button class="btn ghost" data-new-prog>${t('Créer le mien')}</button>
-    </div>` : ''}
+    ${templates.length ? `<button class="btn ghost block add-prog" data-add-menu>${icon('add')}<span>${t('Ajouter un programme')}</span></button>` : ''}
     <a class="week-line" href="#/progres">${goal
       ? t('Cette semaine : {n} sur {goal}', { n: week.count, goal })
       : tp(week.count, 'Cette semaine : {n} séance', 'Cette semaine : {n} séances')}<span class="week-more">${t('Voir les progrès')}</span></a>
@@ -266,6 +249,22 @@ function renderStart(view, ctx, paused) {
       drawBar();
     }
   };
+
+  async function addCatalog() {
+    const p = await catalogSheet();
+    if (!p) return;
+    const created = presets.addProgram(p);
+    // À la maison, un programme de salle resterait caché : on bascule sur « salle »
+    if (place === 'maison' && created.some(isGym)) {
+      try { localStorage.setItem(PLACE_KEY, 'salle'); } catch {}
+    }
+    toast(tp(created.length, '« {name} » ajouté : {n} séance type.', '« {name} » ajouté : {n} séances types.', { name: t(p.name) }));
+    ctx.render();
+  }
+  function newProgram() {
+    const tpl = store.save('templates', { id: store.uuid(), name: t('Nouveau programme'), position: templates.length, items: [], notes: '' });
+    ctx.go(`/programmes/${tpl.id}?new`);
+  }
 
   view.addEventListener('click', async (e) => {
     const pb = e.target.closest('[data-place]');
@@ -324,29 +323,20 @@ function renderStart(view, ctx, paused) {
       return;
     }
     if (e.target.closest('[data-add-prog]')) {
-      const p = await catalogSheet();
-      if (!p) return;
-      const created = presets.addProgram(p);
-      // À la maison, un programme de salle resterait caché : on bascule sur « salle »
-      if (place === 'maison' && created.some(isGym)) {
-        try { localStorage.setItem(PLACE_KEY, 'salle'); } catch {}
-      }
-      toast(tp(created.length, '« {name} » ajouté : {n} séance type.', '« {name} » ajouté : {n} séances types.', { name: t(p.name) }));
-      ctx.render();
+      addCatalog();
       return;
     }
     if (e.target.closest('[data-new-prog]')) {
-      const tpl = store.save('templates', { id: store.uuid(), name: t('Nouveau programme'), position: templates.length, items: [], notes: '' });
-      ctx.go(`/programmes/${tpl.id}?new`);
+      newProgram();
       return;
     }
-    if (e.target.closest('[data-change-next]')) {
-      const id = await menuSheet(t('Choisir la prochaine séance'), shown.filter((x) => x.id !== nextTpl?.id)
-        .map((x) => ({ label: dn(x.name), value: x.id })));
-      if (id) {
-        setPickedNext(id, done.length);
-        ctx.render();
-      }
+    if (e.target.closest('[data-add-menu]')) {
+      const c = await menuSheet(t('Ajouter un programme'), [
+        { label: t('Un programme tout fait'), value: 'cat', icon: 'add' },
+        { label: t('Créer le mien'), value: 'new', icon: 'edit' },
+      ]);
+      if (c === 'cat') addCatalog();
+      else if (c === 'new') newProgram();
       return;
     }
     const b = e.target.closest('[data-start]');
