@@ -618,8 +618,9 @@ export function renderBackup(view, ctx) {
 const TUTOS = [
   ['1-programme-tout-fait', 'Ajouter un programme tout fait', 'Choisir un programme du catalogue et le retrouver dans tes séances.'],
   ['2-faire-une-seance', 'Faire une séance', 'Charges pré-remplies, choix de la barre, repos, records et bilan.'],
+  ['6-gagner-du-temps', 'Gagner du temps en séance', 'Boutons − et +, Entrée pour valider, échauffement, superset et Refaire.'],
   ['3-minuteur-hiit', 'Le minuteur HIIT', 'Efforts et récups enchaînés, avec les séries cochées pour toi.'],
-  ['4-progression', 'Suivre sa progression', 'Records, courbes par exercice et poids de corps.'],
+  ['4-progression', 'Suivre sa progression', 'Objectif de la semaine, records, courbes, poids et mensurations.'],
   ['5-video-de-reference', 'Ajouter ta vidéo de référence', 'Enregistrer un short YouTube sur un exercice pour le retrouver à chaque séance.'],
 ];
 // Noms de fichiers des vidéos anglaises (docs/tutos/en/)
@@ -630,6 +631,7 @@ const TUTO_FILES = {
     '3-minuteur-hiit': '3-hiit-timer',
     '4-progression': '4-progress',
     '5-video-de-reference': '5-reference-video',
+    '6-gagner-du-temps': '6-save-time',
   },
 };
 

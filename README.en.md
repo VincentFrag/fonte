@@ -102,8 +102,8 @@ Fonte follows your device's language: French if your device is in French, Englis
 | Add a ready-made program | Log a workout | The HIIT timer |
 |:---:|:---:|:---:|
 | ![Add a ready-made program](docs/tutos/en/1-ready-made-program.gif) | ![Log a workout](docs/tutos/en/2-log-a-workout.gif) | ![The HIIT timer](docs/tutos/en/3-hiit-timer.gif) |
-| **Track your progress** | **Add your reference video** | |
-| ![Track your progress](docs/tutos/en/4-progress.gif) | ![Add your reference video](docs/tutos/en/5-reference-video.gif) | |
+| **Track your progress** | **Add your reference video** | **Save time during a workout** |
+| ![Track your progress](docs/tutos/en/4-progress.gif) | ![Add your reference video](docs/tutos/en/5-reference-video.gif) | ![Save time during a workout](docs/tutos/en/6-save-time.gif) |
 
 These videos are also in the app: **More > Help and tutorials**.
 
