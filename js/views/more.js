@@ -126,6 +126,10 @@ export function renderTemplates(view, ctx) {
       const pick = await catalogSheet();
       if (!pick) return;
       const { p } = pick;
+      if (pick.once != null) {
+        requestStart(ctx, { once: presets.onceTemplate(p.templates[pick.once]) });
+        return;
+      }
       const created = presets.addProgram(p, pick.only);
       toast(tp(created.length, '« {name} » ajouté : {n} séance type.', '« {name} » ajouté : {n} séances types.', { name: t(p.name) }));
       ctx.render();
@@ -168,10 +172,17 @@ export async function catalogSheet() {
       title: t(p.name),
       wide: true,
       body: `<p class="sheet-text first">${esc(t(p.description))}</p>
-        <p class="fine">${t('Coche les séances que tu veux ajouter.')}</p>
-        ${p.templates.map((tpl, i) => `<div class="catalog-tpl"><label class="check-row"><input type="checkbox" data-tpl="${i}" checked><h3>${esc(t(tpl.name))}</h3></label>
+        <p class="fine">${t('« Faire maintenant » lance la séance une seule fois, sans l’ajouter à ta liste. Sinon, coche celles à garder.')}</p>
+        ${p.templates.map((tpl, i) => `<div class="catalog-tpl"><div class="tpl-row"><label class="check-row"><input type="checkbox" data-tpl="${i}" checked><h3>${esc(t(tpl.name))}</h3></label>
+          <button class="btn small" data-once="${i}">${t('Faire maintenant')}</button></div>
           <ul>${tpl.items.map((i2) => `<li>${itemLine(i2)}</li>`).join('')}</ul></div>`).join('')}
         <p class="fine">${t('Tu pourras tout modifier ensuite.')}</p>`,
+      onMount(el, api) {
+        el.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-once]');
+          if (b) api.close({ once: Number(b.dataset.once) });
+        });
+      },
       actions: [
         { label: t('Retour'), value: 'back' },
         {
@@ -188,6 +199,7 @@ export async function catalogSheet() {
         },
       ],
     });
+    if (ok && ok.once != null) return { p, once: ok.once };
     if (ok && ok.only) return { p, only: ok.only };
     if (ok !== 'back') return null;
   }

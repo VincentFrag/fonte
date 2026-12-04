@@ -67,8 +67,8 @@ function itemsFrom(src) {
   }).filter(Boolean);
 }
 
-export function startWorkout(ctx, templateId, exerciseIds = [], src = null) {
-  const tpl = templateId ? store.get('templates', templateId) : null;
+export function startWorkout(ctx, templateId, exerciseIds = [], src = null, once = null) {
+  const tpl = once || (templateId ? store.get('templates', templateId) : null);
   const items = src ? itemsFrom(src) : tpl
     ? (tpl.items || [])
       .map((ti) => {
@@ -80,7 +80,7 @@ export function startWorkout(ctx, templateId, exerciseIds = [], src = null) {
   setParked(null);
   store.save('workouts', {
     id: store.uuid(),
-    template_id: tpl?.id || (src && store.get('templates', src.template_id) ? src.template_id : null),
+    template_id: once ? null : tpl?.id || (src && store.get('templates', src.template_id) ? src.template_id : null),
     name: tpl ? tpl.name : src?.name || t('Séance libre'),
     started_at: new Date().toISOString(),
     ended_at: null,
@@ -91,7 +91,7 @@ export function startWorkout(ctx, templateId, exerciseIds = [], src = null) {
 }
 
 // Démarrage demandé alors qu'une séance est peut-être déjà en cours.
-export async function requestStart(ctx, { templateId = null, exerciseIds = [], fromWorkout = null } = {}) {
+export async function requestStart(ctx, { templateId = null, exerciseIds = [], fromWorkout = null, once = null } = {}) {
   const cur = activeWorkout();
   if (cur) {
     const done = cur.items.reduce((n, it) => n + it.sets.filter((x) => x.done).length, 0);
@@ -114,7 +114,7 @@ export async function requestStart(ctx, { templateId = null, exerciseIds = [], f
     ctx.rest.stop();
     ctx.nextSet = null;
   }
-  startWorkout(ctx, templateId, exerciseIds, fromWorkout);
+  startWorkout(ctx, templateId, exerciseIds, fromWorkout, once);
 }
 
 // Détail d'une séance type avant de la démarrer
@@ -273,6 +273,10 @@ function renderStart(view, ctx, paused) {
     const pick = await catalogSheet();
     if (!pick) return;
     const { p } = pick;
+    if (pick.once != null) {
+      requestStart(ctx, { once: presets.onceTemplate(p.templates[pick.once]) });
+      return;
+    }
     const created = presets.addProgram(p, pick.only);
     // À la maison, un programme de salle resterait caché : on bascule sur « salle »
     if (place === 'maison' && created.some(isGym)) {

@@ -216,6 +216,11 @@ export function missingExercises(p) {
   return programExercises(p).filter((n) => !findExercise(n));
 }
 
+// Séance du catalogue à faire une seule fois : mêmes données qu'un programme, mais rien n'est enregistré dans la liste
+export function onceTemplate(tpl) {
+  return { name: t(tpl.name), items: tpl.items.map(({ ex, ...rest }) => ({ exercise_id: ensureExercise(ex).id, ...rest })) };
+}
+
 // `only` : numéros des séances types à ajouter (toutes si absent)
 export function addProgram(p, only = null) {
   const chosen = p.templates.filter((_, i) => !only || only.includes(i));

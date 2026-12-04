@@ -1,7 +1,8 @@
 // Traductions anglaises. Clé : texte français de l'interface. Généré à partir de la liste des clés.
 /* eslint-disable */
 export default {
-  "Coche les séances que tu veux ajouter.": "Tick the workouts you want to add.",
+  "Faire maintenant": "Do it now",
+  "« Faire maintenant » lance la séance une seule fois, sans l’ajouter à ta liste. Sinon, coche celles à garder.": "“Do it now” runs the workout once, without adding it to your list. Otherwise, tick the ones to keep.",
   "Ajouter la sélection": "Add selection",
   "Coche au moins une séance.": "Tick at least one workout.",
   "Ajouter un programme": "Add a program",
