@@ -4,8 +4,8 @@ export const NEWS = [
   {
     v: '1.10.1',
     date: '2026-12-04',
-    fr: ['HIIT, Tabata et cardio apparaissent aussi bien à la salle qu’à la maison.'],
-    en: ['HIIT, Tabata and cardio now show up both at the gym and at home.'],
+    fr: ['À la salle, toutes tes séances sont proposées ; à la maison, seulement celles qui se font sans barre, machine ni poulie.'],
+    en: ['At the gym, all your workouts are shown; at home, only the ones that need no barbell, machine or cable.'],
   },
   {
     v: '1.10.0',
