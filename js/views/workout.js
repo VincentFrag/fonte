@@ -169,7 +169,9 @@ function renderStart(view, ctx, paused) {
     try { return localStorage.getItem(PLACE_KEY); } catch { return null; }
   })();
   if (place !== 'salle' && place !== 'maison') place = templates.some(isGym) || !templates.length ? 'salle' : 'maison';
-  const shownList = () => templates.filter((x) => (place === 'salle') === isGym(x));
+  // HIIT, Tabata et cardio (que de la durée) se font aussi bien à la salle qu'à la maison : ils sont dans les deux
+  const isAnywhere = (tpl) => (tpl.items || []).length > 0 && (tpl.items || []).every((it) => ['duree', 'cardio'].includes(store.getAny('exercises', it.exercise_id)?.equipment));
+  const shownList = () => templates.filter((x) => isAnywhere(x) || (place === 'salle') === isGym(x));
   let shown = shownList();
 
   // Prochaine séance : celle qui suit la dernière faite dans l'ordre des programmes du même lieu
