@@ -196,10 +196,10 @@ function renderStart(view, ctx, paused) {
     </div>` : ''}
     ${templates.length && !shown.length ? `<p class="hint-text">${place === 'maison' ? t('Aucune séance à la maison pour l’instant.') : t('Aucune séance à la salle pour l’instant.')} <a href="#/programmes">${t('Ajouter un programme tout fait')}</a></p>` : ''}
     ${nextTpl ? `<section class="next-card">
-      <span class="next-label">${t('Prochaine séance')}</span>
+      <span class="next-label">${t('Suggestion')}</span>
       <span class="next-name">${esc(dn(nextTpl.name))}</span>
       <span class="next-list">${esc(exNames(nextTpl).slice(0, 5).join(', '))}${exNames(nextTpl).length > 5 ? `, +${exNames(nextTpl).length - 5}` : ''}</span>
-      <button class="btn primary" data-start="${nextTpl.id}">${icon('play')}<span>${t('Démarrer')}</span></button>
+      <button class="btn" data-start="${nextTpl.id}">${icon('play')}<span>${t('Démarrer')}</span></button>
       ${shown.length > 1 ? `<button class="btn ghost" data-change-next>${t('Choisir une autre séance')}</button>` : ''}
     </section>` : ''}
     ${shown.length ? `<h2 class="block-title">${t('Tous les programmes')}</h2><div class="tpl-grid">
