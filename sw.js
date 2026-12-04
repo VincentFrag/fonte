@@ -1,7 +1,7 @@
 // Service worker : met l'app en cache pour qu'elle s'ouvre sans réseau.
 // À CHAQUE MODIFICATION DES FICHIERS, augmente ce numéro de version
 // pour que les appareils récupèrent la nouvelle version.
-const VERSION = 'fonte-v1.7.1';
+const VERSION = 'fonte-v1.8.0';
 
 const ASSETS = [
   './',
@@ -28,6 +28,11 @@ const ASSETS = [
   './js/views/progress.js',
   './js/views/body.js',
   './js/views/more.js',
+  './js/views/measures.js',
+  './js/views/welcome.js',
+  './js/views/install.js',
+  './js/views/news.js',
+  './js/data/news.js',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/apple-touch-icon.png',

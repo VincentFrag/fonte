@@ -3,7 +3,7 @@ import * as store from '../store.js';
 import * as calc from '../calc.js';
 import * as sync from '../sync.js';
 import { esc, icon, openSheet, confirmSheet, menuSheet, toast, debounce, formData } from '../ui.js';
-import { pickExercise, platesHtml, workoutRowHtml, videoSheet, mountPicker, resolvePick } from './common.js';
+import { pickExercise, platesHtml, workoutRowHtml, videoSheet, mountPicker, resolvePick, setText } from './common.js';
 import { runIntervals } from '../timer.js';
 import { t, tp, lang, numInput, dn } from '../i18n.js';
 
@@ -45,9 +45,29 @@ export function renderWorkoutEdit(view, ctx, id) {
 }
 
 // Démarre une séance : à partir d'un programme, d'une liste d'exercices, ou vide.
-export function startWorkout(ctx, templateId, exerciseIds = []) {
+// Reprend une séance passée : mêmes exercices, mêmes réglages, charges de la dernière fois.
+function itemsFrom(src) {
+  return (src.items || []).map((it) => {
+    const ex = store.get('exercises', it.exercise_id);
+    if (!ex) return null;
+    const work = it.sets.filter((x) => !x.warmup);
+    const item = calc.buildItem(ex, {
+      sets: work.length || it.sets.length || null,
+      rep_min: it.rep_min ?? null,
+      rep_max: it.rep_max ?? null,
+      rest_sec: it.rest_sec ?? null,
+      target_t: it.target_t ?? null,
+      int_rest: it.int_rest ?? null,
+      circuit: !!it.circuit,
+    }, store.uuid);
+    if (it.superset) item.superset = true;
+    return item;
+  }).filter(Boolean);
+}
+
+export function startWorkout(ctx, templateId, exerciseIds = [], src = null) {
   const tpl = templateId ? store.get('templates', templateId) : null;
-  const items = tpl
+  const items = src ? itemsFrom(src) : tpl
     ? (tpl.items || [])
       .map((ti) => {
         const ex = store.get('exercises', ti.exercise_id);
@@ -58,8 +78,8 @@ export function startWorkout(ctx, templateId, exerciseIds = []) {
   setParked(null);
   store.save('workouts', {
     id: store.uuid(),
-    template_id: tpl?.id || null,
-    name: tpl ? tpl.name : t('Séance libre'),
+    template_id: tpl?.id || (src && store.get('templates', src.template_id) ? src.template_id : null),
+    name: tpl ? tpl.name : src?.name || t('Séance libre'),
     started_at: new Date().toISOString(),
     ended_at: null,
     notes: '',
@@ -69,7 +89,7 @@ export function startWorkout(ctx, templateId, exerciseIds = []) {
 }
 
 // Démarrage demandé alors qu'une séance est peut-être déjà en cours.
-export async function requestStart(ctx, { templateId = null, exerciseIds = [] } = {}) {
+export async function requestStart(ctx, { templateId = null, exerciseIds = [], fromWorkout = null } = {}) {
   const cur = activeWorkout();
   if (cur) {
     const done = cur.items.reduce((n, it) => n + it.sets.filter((x) => x.done).length, 0);
@@ -90,8 +110,9 @@ export async function requestStart(ctx, { templateId = null, exerciseIds = [] } 
     if (c !== 'replace') return;
     store.remove('workouts', cur.id);
     ctx.rest.stop();
+    ctx.nextSet = null;
   }
-  startWorkout(ctx, templateId, exerciseIds);
+  startWorkout(ctx, templateId, exerciseIds, fromWorkout);
 }
 
 // ---------- Choix de la séance ----------
@@ -108,6 +129,7 @@ function renderStart(view, ctx, paused) {
   })() || (templates.length ? 'prog' : 'ex');
   let chosen = [];
 
+  const goal = calc.settings().weekGoal;
   const lastFor = (tid) => {
     for (let i = done.length - 1; i >= 0; i--) if (done[i].template_id === tid) return done[i];
     return null;
@@ -128,8 +150,25 @@ function renderStart(view, ctx, paused) {
     </section>`;
   };
 
+  // Prochaine séance : celle qui suit la dernière faite dans l'ordre des programmes
+  const nextTpl = (() => {
+    if (!templates.length) return null;
+    for (let i = done.length - 1; i >= 0; i--) {
+      const k = templates.findIndex((x) => x.id === done[i].template_id);
+      if (k >= 0) return templates[(k + 1) % templates.length];
+    }
+    return templates[0];
+  })();
+  const exNames = (tpl) => (tpl.items || []).map((it) => dn(store.getAny('exercises', it.exercise_id)?.name)).filter(Boolean);
+
   const progTab = () => `
-    ${templates.length ? `<div class="tpl-grid">
+    ${nextTpl ? `<section class="next-card">
+      <span class="next-label">${t('Prochaine séance')}</span>
+      <span class="next-name">${esc(dn(nextTpl.name))}</span>
+      <span class="next-list">${esc(exNames(nextTpl).slice(0, 5).join(', '))}${exNames(nextTpl).length > 5 ? `, +${exNames(nextTpl).length - 5}` : ''}</span>
+      <button class="btn primary" data-start="${nextTpl.id}">${icon('play')}<span>${t('Démarrer')}</span></button>
+    </section>` : ''}
+    ${templates.length ? `<h2 class="block-title">${t('Tous les programmes')}</h2><div class="tpl-grid">
       ${templates.map((tpl) => {
         const names = (tpl.items || []).map((it) => dn(store.getAny('exercises', it.exercise_id)?.name)).filter(Boolean);
         const lw = lastFor(tpl.id);
@@ -143,14 +182,9 @@ function renderStart(view, ctx, paused) {
         </div>`;
       }).join('')}
     </div>` : `<p class="hint-text">${t('Un programme prépare tes séances : exercices, nombre de séries, fourchette de répétitions et repos.')} <a href="#/programmes">${t('Créer un programme')}</a></p>`}
-    <section class="block">
-      <h2 class="block-title">${t('Cette semaine')}</h2>
-      <div class="figures">
-        <div class="figure"><span class="fig-value">${week.count}</span><span class="fig-label">${tp(week.count, 'séance', 'séances')}</span></div>
-        <div class="figure"><span class="fig-value">${week.sets}</span><span class="fig-label">${tp(week.sets, 'série', 'séries')}</span></div>
-        <div class="figure"><span class="fig-value">${esc(calc.fmtTonnage(week.tonnage))}</span><span class="fig-label">${t('soulevés')}</span></div>
-      </div>
-    </section>
+    <a class="week-line" href="#/progres">${goal
+      ? t('Cette semaine : {n} sur {goal}', { n: week.count, goal })
+      : tp(week.count, 'Cette semaine : {n} séance', 'Cette semaine : {n} séances')}<span class="week-more">${t('Voir les progrès')}</span></a>
     ${last ? `<section class="block"><h2 class="block-title">${t('Dernière séance')}</h2><div class="hist-list">${workoutRowHtml(last)}</div></section>` : ''}`;
 
   const exTab = () => `
@@ -231,10 +265,12 @@ function renderStart(view, ctx, paused) {
       if (c === 'start') requestStart(ctx, { templateId: tpl.id });
       else if (c === 'edit') ctx.go(`/programmes/${tpl.id}`);
       else if (c === 'del') {
-        const ok = await confirmSheet(t('Retirer « {name} »', { name: dn(tpl.name) }), t('Cette séance type sera supprimée de tes programmes. Tes exercices et tes séances passées sont conservés.'), { ok: t('Retirer'), danger: true });
-        if (!ok) return;
         store.remove('templates', tpl.id);
-        toast(t('« {name} » retiré.', { name: dn(tpl.name) }));
+        toast(t('« {name} » retiré.', { name: dn(tpl.name) }), {
+          action: t('Annuler'),
+          duration: 7000,
+          onAction: () => { store.restore('templates', tpl.id); ctx.render(); },
+        });
         ctx.render();
       }
       return;
@@ -259,6 +295,43 @@ function editor(view, ctx, original, { live }) {
     w = store.save('workouts', w, { silent: true });
   };
   const saveSoon = debounce(() => pending && save(), 400);
+  const expanded = new Set(); // exercices terminés que l'on a rouverts
+  let nextInfo = null;
+
+  // Prochaine série à faire. Deux exercices enchaînés (superset) s'alternent : on prend
+  // celui qui a le moins de séries faites.
+  function findNext() {
+    let i = 0;
+    while (i < w.items.length) {
+      let j = i;
+      while (w.items[j].superset && j + 1 < w.items.length) j++;
+      const cand = w.items.slice(i, j + 1)
+        .map((it) => ({ it, set: it.sets.find((x) => !x.done), done: it.sets.filter((x) => x.done).length }))
+        .filter((c) => c.set);
+      if (cand.length) {
+        cand.sort((a, b) => a.done - b.done);
+        return { item: cand[0].it, set: cand[0].set };
+      }
+      i = j + 1;
+    }
+    return null;
+  }
+
+  function nextText(n) {
+    const ex = store.getAny('exercises', n.item.exercise_id);
+    const name = dn(ex?.name || n.item.name);
+    const mode = calc.itemMode(n.item, ex);
+    const k = n.item.sets.filter((x) => !x.warmup).indexOf(n.set) + 1;
+    const lead = n.set.warmup ? t('échauffement') : t('série {n}', { n: k });
+    const load = mode === 'reps' && (n.set.w != null || n.set.r != null) ? `, ${setText(ex, n.set.w, n.set.r, n.item.base)}` : '';
+    return `${name}, ${lead}${load}`;
+  }
+  if (live) {
+    ctx.nextSet = () => {
+      const n = findNext();
+      return n ? { uid: n.set.uid, text: t('Ensuite : {what}', { what: nextText(n) }) } : null;
+    };
+  }
 
   const findItem = (el) => {
     const uid = el.closest('[data-item]')?.dataset.item;
@@ -300,6 +373,17 @@ function editor(view, ctx, original, { live }) {
     return t('Repos {rest}', { rest: calc.fmtRest(item.rest_sec) });
   }
 
+  function stepperHtml(st, ex) {
+    const inc = ex?.increment || calc.defaultIncrement(ex?.equipment);
+    const n = (x) => esc(calc.fmt(x));
+    return `<div class="stepper" data-for="${st.uid}">
+      <button class="step-btn" data-step="w:${-inc}" aria-label="${esc(t('Retirer {n} kg', { n: calc.fmt(inc) }))}">−${n(inc)} kg</button>
+      <button class="step-btn" data-step="w:${inc}" aria-label="${esc(t('Ajouter {n} kg', { n: calc.fmt(inc) }))}">+${n(inc)} kg</button>
+      <button class="step-btn" data-step="r:-1" aria-label="${esc(t('Retirer une répétition'))}">−1 ${esc(t('rep'))}</button>
+      <button class="step-btn" data-step="r:1" aria-label="${esc(t('Ajouter une répétition'))}">+1 ${esc(t('rep'))}</button>
+    </div>`;
+  }
+
   function itemHtml(item, idx) {
     const ex = store.getAny('exercises', item.exercise_id);
     const name = dn(ex?.name || item.name) || t('Exercice supprimé');
@@ -311,6 +395,13 @@ function editor(view, ctx, original, { live }) {
     const lastSame = last && last.mode === mode ? last : null;
     const records = calc.recordsIn(w);
     const warmLetter = t('É');
+    if (live && item.sets.length && item.sets.every((x) => x.done) && !expanded.has(item.uid)) {
+      const nDone = item.sets.filter((x) => x.done && !x.warmup).length;
+      return `<section class="ex is-collapsed" data-item="${item.uid}">
+        <button class="ex-fold" data-unfold aria-label="${esc(t('Rouvrir {name}', { name }))}">${icon('check')}<span class="ex-fold-name">${esc(name)}</span>
+          <span class="ex-fold-meta">${esc(tp(nDone, '{n} série faite', '{n} séries faites'))}</span>${icon('down')}</button>
+      </section>`;
+    }
     let k = 0;
     const rows = item.sets.map((st) => {
       const prev = !st.warmup && lastSame ? lastSame.sets[k] : null;
@@ -331,12 +422,14 @@ function editor(view, ctx, original, { live }) {
           ${s.showRir ? `<input class="num" data-field="rir" inputmode="numeric" autocomplete="off" value="${numStr(st.rir)}" aria-label="${esc(t('Répétitions en réserve, série {n}', { n: num }))}">` : ''}`;
       }
       const isRec = records.has(`${item.uid}:${st.uid}`);
-      return `<div class="set ${st.done ? 'is-done' : ''} ${st.warmup ? 'is-warmup' : ''} ${isRec ? 'is-record' : ''}" data-set="${st.uid}">
+      const isNext = nextInfo && nextInfo.set === st;
+      const stepper = isNext && mode === 'reps' ? stepperHtml(st, ex) : '';
+      return `${stepper ? '<div class="set-wrap">' : ''}<div class="set ${st.done ? 'is-done' : ''} ${st.warmup ? 'is-warmup' : ''} ${isRec ? 'is-record' : ''} ${isNext ? 'is-next' : ''}" data-set="${st.uid}">
         <button class="set-num" data-set-menu aria-label="${esc(t('Options de la série {n}', { n: num }))}">${num}</button>
         <span class="set-prev">${isRec ? `<span class="tag record">${t('Record')}</span>` : esc(prevTxt)}</span>
         ${fields}
         <button class="set-check" data-check aria-pressed="${st.done ? 'true' : 'false'}" aria-label="${esc(t('Série {n} faite', { n: num }))}">${icon('check')}</button>
-      </div>`;
+      </div>${stepper ? `${stepper}</div>` : ''}`;
     }).join('');
 
     let head = '';
@@ -372,7 +465,7 @@ function editor(view, ctx, original, { live }) {
             ? `<h2 class="ex-name"><button class="ex-name-btn" data-base aria-label="${esc(t('{name} : changer la charge de départ (actuellement {base})', { name, base: baseText }))}">${esc(name)}</button></h2>
                <button class="base-chip" data-base aria-hidden="true" tabindex="-1">${esc(baseText)}${icon('down')}</button>`
             : `<h2 class="ex-name">${esc(name)}</h2>${item.circuit ? `<span class="tag">${t('Circuit')}</span>` : ''}`}
-          <p class="ex-meta">${esc(targetText(item, mode))}</p>
+          <p class="ex-meta">${esc(targetText(item, mode))}${item.superset || w.items[idx - 1]?.superset ? ` <span class="tag">${t('Superset')}</span>` : ''}</p>
           <a class="tech-link" href="${esc(calc.techniqueUrl(ex, name))}" target="_blank" rel="noopener noreferrer">${icon('play')}<span>${calc.validVideoUrl(ex?.video_url) ? t('Voir ma vidéo de référence') : t('Voir la technique')}</span></a>
         </div>
         <button class="icon-btn" data-item-menu aria-label="${esc(t('Options de l’exercice {name}', { name }))}">${icon('more')}</button>
@@ -391,6 +484,7 @@ function editor(view, ctx, original, { live }) {
   }
 
   function draw() {
+    nextInfo = live ? findNext() : null;
     const st = calc.workoutStats(w);
     const summary = [tp(st.sets, '{n} série faite', '{n} séries faites')];
     if (st.tonnage) summary.push(t('{v} soulevés', { v: calc.fmtTonnage(st.tonnage) }));
@@ -448,8 +542,12 @@ function editor(view, ctx, original, { live }) {
     e.preventDefault();
     const inputs = [...view.querySelectorAll('input.num')];
     const i = inputs.indexOf(e.target);
-    if (['r', 't', 'd'].includes(e.target.dataset.field)) e.target.closest('[data-set]').querySelector('[data-check]').focus();
-    else if (inputs[i + 1]) inputs[i + 1].focus();
+    if (['r', 't', 'd'].includes(e.target.dataset.field)) {
+      // Entrée sur la dernière saisie de la ligne valide la série (comme toucher la coche)
+      const row = e.target.closest('[data-set]');
+      if (row.classList.contains('is-done')) row.querySelector('[data-check]').focus();
+      else row.querySelector('[data-check]').click();
+    } else if (inputs[i + 1]) inputs[i + 1].focus();
   });
 
   view.addEventListener('click', async (e) => {
@@ -478,8 +576,13 @@ function editor(view, ctx, original, { live }) {
         }
         if (navigator.vibrate) navigator.vibrate(12);
         const restFor = mode === 'duree' && item.int_rest != null && nxt ? item.int_rest : item.rest_sec || s.rest;
-        if (live && !set.warmup && mode !== 'cardio') ctx.rest.start(restFor);
+        // Deux exercices enchaînés (superset) : le repos ne démarre qu'après le second
+        if (live && !set.warmup && mode !== 'cardio' && !item.superset) ctx.rest.start(restFor);
         rerender();
+        if (live && item.sets.every((x) => x.done)) {
+          const nx = findNext();
+          if (nx && nx.item !== item) view.querySelector(`[data-item="${nx.item.uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
         if (calc.recordsIn(w).has(`${item.uid}:${set.uid}`)) toast(t('Nouveau record sur cet exercice.'), { kind: 'record' });
       } else {
         set.done = false;
@@ -489,10 +592,38 @@ function editor(view, ctx, original, { live }) {
       return;
     }
 
+    if (el.closest('[data-unfold]')) {
+      expanded.add(el.closest('[data-item]').dataset.item);
+      draw();
+      return;
+    }
+
+    const stepBtn = el.closest('[data-step]');
+    if (stepBtn) {
+      const item = findItem(stepBtn);
+      const set = item?.sets.find((x) => x.uid === stepBtn.closest('[data-for]')?.dataset.for);
+      if (!set) return;
+      const [field, d] = stepBtn.dataset.step.split(':');
+      const delta = Number(d);
+      if (field === 'w') {
+        const old = set.w;
+        const val = Math.max(0, Math.round(((old ?? 0) + delta) * 100) / 100);
+        set.w = val;
+        // Les séries suivantes qui avaient la même charge suivent
+        for (const x of item.sets.slice(item.sets.indexOf(set) + 1)) {
+          if (!x.done && !x.warmup && (x.w == null || x.w === old)) x.w = val;
+        }
+      } else set.r = Math.max(0, Math.round((set.r ?? 0) + delta));
+      if (navigator.vibrate) navigator.vibrate(8);
+      rerender();
+      return;
+    }
+
     if (el.closest('[data-timer]')) {
       const item = findItem(el);
       save();
       ctx.rest.stop();
+      ctx.nextSet = null;
       runIntervals(ctx, w, item.uid, {
         onStep: () => save(),
         onEnd: () => rerender(),
@@ -545,6 +676,14 @@ function editor(view, ctx, original, { live }) {
       if (idx > 0) items.push({ label: t('Monter'), value: 'up', icon: 'up' });
       if (idx < w.items.length - 1) items.push({ label: t('Descendre'), value: 'down', icon: 'down' });
       items.push({ label: t('Temps de repos'), value: 'rest' });
+      const exMode = calc.itemMode(item, store.getAny('exercises', item.exercise_id));
+      if (live && exMode === 'reps' && (item.base || calc.defaultBase(store.getAny('exercises', item.exercise_id))).kind === 'bar') {
+        items.push({ label: t('Ajouter un échauffement'), value: 'warm' });
+      }
+      const nextIt = w.items[idx + 1];
+      if (exMode === 'reps' && nextIt && calc.itemMode(nextIt, store.getAny('exercises', nextIt.exercise_id)) === 'reps') {
+        items.push({ label: item.superset ? t('Retirer du superset') : t('Superset avec l’exercice suivant'), value: 'superset' });
+      }
       if (calc.itemMode(item, store.getAny('exercises', item.exercise_id)) === 'duree') {
         items.push({ label: item.circuit ? t('Retirer du circuit') : t('Enchaîner en circuit avec les voisins'), value: 'circuit' });
       }
@@ -570,6 +709,32 @@ function editor(view, ctx, original, { live }) {
           toast(saved.video_url ? t('Vidéo de référence enregistrée.') : t('Vidéo de référence retirée.'));
           rerender();
         }
+      } else if (c === 'superset') {
+        item.superset = !item.superset;
+        toast(item.superset ? t('Superset : le repos démarre après le second exercice.') : t('Superset retiré.'));
+        rerender();
+      } else if (c === 'warm') {
+        const work = item.sets.find((x) => !x.warmup && x.w > 0);
+        if (!work) {
+          toast(t('Saisis d’abord la charge de travail de la première série.'));
+          return;
+        }
+        const exW = store.getAny('exercises', item.exercise_id);
+        const barW = (item.base || calc.defaultBase(exW)).weight ?? s.bar;
+        const step = Math.max(0.5, 2 * Math.min(...s.plates));
+        const round = (x) => Math.round(x / step) * step;
+        const seen = new Set();
+        const warm = [[barW, 8], [round(work.w * 0.5), 5], [round(work.w * 0.75), 3]]
+          .filter(([wt]) => wt >= barW && wt < work.w * 0.95 && !seen.has(wt) && seen.add(wt))
+          .map(([wt, r]) => ({ uid: store.uuid(), w: wt, r, rir: null, done: false, warmup: true }));
+        if (!warm.length) {
+          toast(t('La charge est trop légère pour avoir besoin d’un échauffement.'));
+          return;
+        }
+        const keep = item.sets.filter((x) => !(x.warmup && !x.done));
+        item.sets = [...keep.filter((x) => x.warmup), ...warm, ...keep.filter((x) => !x.warmup)];
+        toast(t('Échauffement ajouté : {n} séries.', { n: warm.length }));
+        rerender();
       } else if (c === 'circuit') {
         item.circuit = !item.circuit;
         if (item.circuit && item.int_rest == null) item.int_rest = 15;
@@ -623,6 +788,7 @@ function editor(view, ctx, original, { live }) {
         store.remove('workouts', w.id);
         if (live) {
           ctx.rest.stop();
+          ctx.nextSet = null;
           ctx.wake.disable();
         }
         ctx.go(live ? '/seance' : '/historique');
@@ -649,6 +815,7 @@ function editor(view, ctx, original, { live }) {
       store.remove('workouts', w.id);
       setParked(null);
       ctx.rest.stop();
+      ctx.nextSet = null;
       ctx.wake.disable();
       toast(t('Séance annulée.'));
       ctx.go('/seance');
@@ -671,6 +838,7 @@ function editor(view, ctx, original, { live }) {
       if (del) {
         store.remove('workouts', w.id);
         ctx.rest.stop();
+        ctx.nextSet = null;
         ctx.wake.disable();
         ctx.go('/seance');
       }
@@ -702,6 +870,7 @@ function editor(view, ctx, original, { live }) {
     w.ended_at = new Date().toISOString();
     save();
     ctx.rest.stop();
+    ctx.nextSet = null;
     ctx.wake.disable();
     toast(rec ? tp(rec, 'Séance enregistrée, {n} record battu.', 'Séance enregistrée, {n} records battus.') : t('Séance enregistrée.'), { kind: rec ? 'record' : '' });
     ctx.go(`/historique/${w.id}`);

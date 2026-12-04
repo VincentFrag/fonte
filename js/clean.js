@@ -69,6 +69,7 @@ function workoutItem(it) {
     int_rest: num(it.int_rest, 0, 3600, { int: true }),
     progressed: num(it.progressed, 0, 100) || 0,
     circuit: bool(it.circuit),
+    superset: bool(it.superset),
     sets: Array.isArray(it.sets) ? it.sets.slice(0, MAX_SETS).map(set).filter(Boolean) : [],
   };
   if (MODES.includes(it.mode)) out.mode = it.mode;
@@ -89,6 +90,29 @@ function templateItem(it) {
     int_rest: num(it.int_rest, 0, 3600, { int: true }),
     circuit: bool(it.circuit),
   };
+}
+
+export const SITES = ['waist', 'chest', 'arm', 'thigh', 'hips', 'shoulders', 'calf', 'neck'];
+const ACCENTS = ['blue', 'orange', 'violet', 'teal', 'rose'];
+
+// Réglages synchronisés : chaque valeur est vérifiée, les inconnues sont ignorées.
+function cleanSettings(d) {
+  const o = {};
+  if (!d || typeof d !== 'object') return o;
+  const n = (v, a, b, int) => num(v, a, b, { int });
+  if (n(d.rest, 5, 3600, true) != null) o.rest = n(d.rest, 5, 3600, true);
+  if (n(d.bar, 0, 100) != null) o.bar = n(d.bar, 0, 100);
+  if (Array.isArray(d.plates)) {
+    const p = d.plates.slice(0, 20).map((x) => num(x, 0.1, 100)).filter((x) => x > 0);
+    if (p.length) o.plates = p;
+  }
+  if (typeof d.showRir === 'boolean') o.showRir = d.showRir;
+  if (['auto', 'fr', 'en'].includes(d.lang)) o.lang = d.lang;
+  if (['auto', 'light', 'dark'].includes(d.theme)) o.theme = d.theme;
+  if (ACCENTS.includes(d.accent)) o.accent = d.accent;
+  if (n(d.weekGoal, 0, 14, true) != null) o.weekGoal = n(d.weekGoal, 0, 14, true);
+  if (typeof d.onboarded === 'boolean') o.onboarded = d.onboarded;
+  return o;
 }
 
 const items = (v, fn) => (Array.isArray(v) ? v.slice(0, MAX_ITEMS).map(fn).filter(Boolean) : []);
@@ -137,6 +161,16 @@ export function cleanRow(table, r) {
       const weight = num(r.weight, 0, 1000);
       if (weight == null && !common.deleted) return null;
       return { ...common, day: r.day, weight };
+    }
+    case 'measurements': {
+      if (!id(r.id) || typeof r.day !== 'string' || !DAY.test(r.day) || !SITES.includes(r.site)) return null;
+      const value = num(r.value, 0, 400);
+      if (value == null && !common.deleted) return null;
+      return { ...common, id: r.id, day: r.day, site: r.site, value };
+    }
+    case 'settings': {
+      if (r.id !== 'main') return null;
+      return { ...common, id: 'main', data: cleanSettings(r.data) };
     }
     default:
       return null;
