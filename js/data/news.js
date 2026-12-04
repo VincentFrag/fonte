@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.8.2',
+    date: '2026-12-04',
+    fr: ['Tutoriels vidéo refaits pour la 1.8, avec un nouveau : Gagner du temps en séance.'],
+    en: ['Video tutorials redone for 1.8, with a new one: Save time during a workout.'],
+  },
+  {
     v: '1.8.0',
     date: '2026-12-04',
     fr: [
