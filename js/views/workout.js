@@ -547,6 +547,7 @@ function editor(view, ctx, original, { live }) {
         actions: `<button class="icon-btn" data-wmenu aria-label="${esc(t('Options de la séance'))}">${icon('more')}</button>
           ${live ? `<button class="btn primary small" data-finish>${t('Terminer')}</button>` : `<a class="btn small" href="#/historique/${w.id}">${t('Fermer')}</a>`}`,
       })}
+      ${live ? `<button class="switch-bar" data-switch>${icon('back')}<span>${st.sets ? t('Mettre de côté et changer de séance') : t('Changer de séance')}</span></button>` : ''}
       ${w.items.length ? w.items.map(itemHtml).join('') : `<p class="empty">${t('Ajoute un premier exercice pour commencer.')}</p>`}
       <button class="btn ghost block add-ex" data-add-ex>${icon('add')}<span>${t('Ajouter un exercice')}</span></button>
       ${w.notes ? `<p class="w-notes">${esc(w.notes)}</p>` : ''}
@@ -600,6 +601,24 @@ function editor(view, ctx, original, { live }) {
       else row.querySelector('[data-check]').click();
     } else if (inputs[i + 1]) inputs[i + 1].focus();
   });
+
+  // Changer de séance : si rien n'est fait on abandonne celle-ci, sinon on la garde de côté pour plus tard
+  function switchWorkout() {
+    const any = w.items.some((it) => it.sets.some((x) => x.done));
+    ctx.rest.stop();
+    ctx.nextSet = null;
+    ctx.wake.disable();
+    if (any) {
+      save();
+      setParked(w.id);
+      toast(t('Séance gardée pour plus tard. Reprends-la depuis l’onglet Séance.'));
+    } else {
+      store.remove('workouts', w.id);
+      setParked(null);
+    }
+    ctx.go('/seance');
+    window.scrollTo(0, 0);
+  }
 
   view.addEventListener('click', async (e) => {
     const el = e.target;
@@ -813,12 +832,17 @@ function editor(view, ctx, original, { live }) {
       return;
     }
 
+    if (el.closest('[data-switch]')) {
+      switchWorkout();
+      return;
+    }
+
     if (el.closest('[data-wmenu]')) {
       const c = await menuSheet(dn(w.name) || t('Séance'), [
         { label: t('Renommer'), value: 'rename', icon: 'edit' },
         { label: w.notes ? t('Modifier la note') : t('Ajouter une note'), value: 'notes' },
         { label: t('Date et durée'), value: 'date' },
-        ...(live && w.template_id && !w.items.some((it) => it.sets.some((x) => x.done)) ? [{ label: t('Changer de séance'), value: 'switch' }] : []),
+        ...(live ? [{ label: t('Changer de séance'), value: 'switch' }] : []),
         { label: live ? t('Annuler la séance') : t('Supprimer la séance'), value: 'delete', danger: true, icon: 'trash' },
       ]);
       if (c === 'rename' || c === 'notes') {
@@ -828,16 +852,8 @@ function editor(view, ctx, original, { live }) {
           w[field] = v.trim() || (field === 'name' ? t('Séance') : '');
           rerender();
         }
-      } else if (c === 'switch') {
-        // Rien n'est encore fait : on abandonne cette séance et on revient au choix
-        store.remove('workouts', w.id);
-        setParked(null);
-        ctx.rest.stop();
-        ctx.nextSet = null;
-        ctx.wake.disable();
-        ctx.go('/seance');
-        window.scrollTo(0, 0);
-      } else if (c === 'date') {
+      } else if (c === 'switch') switchWorkout();
+      else if (c === 'date') {
         const r = await dateSheet(w, live);
         if (r) {
           Object.assign(w, r);

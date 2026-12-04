@@ -908,6 +908,11 @@ body.rest-flash::after {
 .set.is-next .set-num { background: var(--accent); color: var(--accent-ink); }
 
 /* Onglets de la partie Progrès (liens) */
+.switch-bar {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; margin: 0 0 12px;
+  border: 1px dashed var(--line-strong); border-radius: 12px; background: transparent; color: var(--ink-2);
+  font-weight: 600; font-size: 15px;
+}
 .place-tabs { margin-bottom: 14px; }
 .tabs.three { grid-template-columns: repeat(3, 1fr); }
 a.tab { display: flex; align-items: center; justify-content: center; text-decoration: none; }
