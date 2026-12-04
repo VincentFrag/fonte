@@ -5,6 +5,8 @@ import * as sync from '../sync.js';
 import { esc, icon, openSheet, confirmSheet, menuSheet, toast, debounce, formData } from '../ui.js';
 import { pickExercise, platesHtml, workoutRowHtml, videoSheet, mountPicker, resolvePick, setText } from './common.js';
 import { runIntervals } from '../timer.js';
+import * as presets from '../presets.js';
+import { catalogSheet } from './more.js';
 import { t, tp, lang, numInput, dn } from '../i18n.js';
 
 export function activeWorkout() {
@@ -213,7 +215,11 @@ function renderStart(view, ctx, paused) {
           <button class="icon-btn tpl-more" data-tpl-menu="${tpl.id}" aria-label="${esc(t('Options de {name}', { name: dn(tpl.name) }))}">${icon('more')}</button>
         </div>`;
       }).join('')}
-    </div>` : templates.length ? '' : `<p class="hint-text">${t('Un programme prépare tes séances : exercices, nombre de séries, fourchette de répétitions et repos.')} <a href="#/programmes">${t('Créer un programme')}</a></p>`}
+    </div>` : templates.length ? '' : `<p class="hint-text">${t('Un programme prépare tes séances : exercices, nombre de séries, fourchette de répétitions et repos.')} <button class="link-btn" data-add-prog>${t('Ajouter un programme tout fait')}</button> · <button class="link-btn" data-new-prog>${t('Créer le mien')}</button></p>`}
+    ${templates.length ? `<div class="add-prog">
+      <button class="btn" data-add-prog>${icon('add')}<span>${t('Ajouter un programme tout fait')}</span></button>
+      <button class="btn ghost" data-new-prog>${t('Créer le mien')}</button>
+    </div>` : ''}
     <a class="week-line" href="#/progres">${goal
       ? t('Cette semaine : {n} sur {goal}', { n: week.count, goal })
       : tp(week.count, 'Cette semaine : {n} séance', 'Cette semaine : {n} séances')}<span class="week-more">${t('Voir les progrès')}</span></a>
@@ -315,6 +321,23 @@ function renderStart(view, ctx, paused) {
         });
         ctx.render();
       }
+      return;
+    }
+    if (e.target.closest('[data-add-prog]')) {
+      const p = await catalogSheet();
+      if (!p) return;
+      const created = presets.addProgram(p);
+      // À la maison, un programme de salle resterait caché : on bascule sur « salle »
+      if (place === 'maison' && created.some(isGym)) {
+        try { localStorage.setItem(PLACE_KEY, 'salle'); } catch {}
+      }
+      toast(tp(created.length, '« {name} » ajouté : {n} séance type.', '« {name} » ajouté : {n} séances types.', { name: t(p.name) }));
+      ctx.render();
+      return;
+    }
+    if (e.target.closest('[data-new-prog]')) {
+      const tpl = store.save('templates', { id: store.uuid(), name: t('Nouveau programme'), position: templates.length, items: [], notes: '' });
+      ctx.go(`/programmes/${tpl.id}?new`);
       return;
     }
     if (e.target.closest('[data-change-next]')) {

@@ -1,6 +1,7 @@
 // Traductions anglaises. Clé : texte français de l'interface. Généré à partir de la liste des clés.
 /* eslint-disable */
 export default {
+  "Créer le mien": "Create my own",
   "Mettre de côté et changer de séance": "Set aside and switch workout",
   "Où t’entraînes-tu ?": "Where are you training?",
   "À la salle": "At the gym",
