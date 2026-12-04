@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.11.1',
+    date: '2026-12-04',
+    fr: ['Programmes tout faits : « Faire maintenant » lance une séance une seule fois, sans qu’elle reste dans ta liste.'],
+    en: ['Ready-made programs: “Do it now” runs a workout once, without it staying in your list.'],
+  },
+  {
     v: '1.11.0',
     date: '2026-12-04',
     fr: ['Un programme de la liste s’ouvre d’abord avec son détail : tu choisis ensuite de démarrer ou de revenir.', 'Pour un programme tout fait, tu coches les séances que tu veux ajouter au lieu de tout recevoir.'],
