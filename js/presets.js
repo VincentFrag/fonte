@@ -216,13 +216,15 @@ export function missingExercises(p) {
   return programExercises(p).filter((n) => !findExercise(n));
 }
 
-export function addProgram(p) {
+// `only` : numéros des séances types à ajouter (toutes si absent)
+export function addProgram(p, only = null) {
+  const chosen = p.templates.filter((_, i) => !only || only.includes(i));
   const ids = {};
-  for (const fr of programExercises(p)) ids[fr] = ensureExercise(fr).id;
+  for (const fr of programExercises({ templates: chosen })) ids[fr] = ensureExercise(fr).id;
   const names = new Set(store.all('templates').map((x) => x.name.toLowerCase()));
   let position = store.all('templates').length;
   const created = [];
-  for (const tpl of p.templates) {
+  for (const tpl of chosen) {
     const base = t(tpl.name);
     let name = base;
     for (let k = 2; names.has(name.toLowerCase()); k++) name = `${base} (${k})`;

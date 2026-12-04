@@ -123,9 +123,10 @@ export function renderTemplates(view, ctx) {
     }).join('')}</div>` : `<p class="empty">${t('Aucun programme. Crée par exemple « Haut du corps » ou « Push A ».')}</p>`}`;
   view.addEventListener('click', async (e) => {
     if (e.target.closest('[data-catalog]')) {
-      const p = await catalogSheet();
-      if (!p) return;
-      const created = presets.addProgram(p);
+      const pick = await catalogSheet();
+      if (!pick) return;
+      const { p } = pick;
+      const created = presets.addProgram(p, pick.only);
       toast(tp(created.length, '« {name} » ajouté : {n} séance type.', '« {name} » ajouté : {n} séances types.', { name: t(p.name) }));
       ctx.render();
       return;
@@ -167,15 +168,27 @@ export async function catalogSheet() {
       title: t(p.name),
       wide: true,
       body: `<p class="sheet-text first">${esc(t(p.description))}</p>
-        ${p.templates.map((tpl) => `<div class="catalog-tpl"><h3>${esc(t(tpl.name))}</h3>
-          <ul>${tpl.items.map((i) => `<li>${itemLine(i)}</li>`).join('')}</ul></div>`).join('')}
-        <p class="fine">${esc(tp(p.templates.length, '{n} séance type sera ajoutée à tes programmes', '{n} séances types seront ajoutées à tes programmes'))}${missing.length ? esc(tp(missing.length, ', avec {n} nouvel exercice', ', avec {n} nouveaux exercices')) : ''}. ${t('Tu pourras tout modifier ensuite.')}</p>`,
+        <p class="fine">${t('Coche les séances que tu veux ajouter.')}</p>
+        ${p.templates.map((tpl, i) => `<div class="catalog-tpl"><label class="check-row"><input type="checkbox" data-tpl="${i}" checked><h3>${esc(t(tpl.name))}</h3></label>
+          <ul>${tpl.items.map((i2) => `<li>${itemLine(i2)}</li>`).join('')}</ul></div>`).join('')}
+        <p class="fine">${t('Tu pourras tout modifier ensuite.')}</p>`,
       actions: [
         { label: t('Retour'), value: 'back' },
-        { label: t('Ajouter ce programme'), kind: 'primary', value: 'add' },
+        {
+          label: t('Ajouter la sélection'),
+          kind: 'primary',
+          handler: (el) => {
+            const only = [...el.querySelectorAll('[data-tpl]:checked')].map((c) => Number(c.dataset.tpl));
+            if (!only.length) {
+              toast(t('Coche au moins une séance.'));
+              return false;
+            }
+            return { only };
+          },
+        },
       ],
     });
-    if (ok === 'add') return p;
+    if (ok && ok.only) return { p, only: ok.only };
     if (ok !== 'back') return null;
   }
 }
