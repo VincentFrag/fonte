@@ -1,6 +1,8 @@
 // Traductions anglaises. Clé : texte français de l'interface. Généré à partir de la liste des clés.
 /* eslint-disable */
 export default {
+  "Ajouter un programme": "Add a program",
+  "Un programme tout fait": "A ready-made program",
   "Suggestion": "Suggestion",
   "Créer le mien": "Create my own",
   "Mettre de côté et changer de séance": "Set aside and switch workout",
@@ -8,8 +10,6 @@ export default {
   "À la salle": "At the gym",
   "Aucune séance à la maison pour l’instant.": "No home workouts yet.",
   "Aucune séance à la salle pour l’instant.": "No gym workouts yet.",
-  "Choisir une autre séance": "Choose another workout",
-  "Choisir la prochaine séance": "Choose the next workout",
   "Changer de séance": "Switch workout",
   "À la maison": "At home",
   "Kettlebell": "Kettlebell",
