@@ -60,7 +60,10 @@ export function applyRemoteSettings() {
 
 // Après une synchro des réglages : si le compte n'en a pas encore, on y met ceux de cet appareil.
 export function afterSettingsSync() {
-  if (!store.getAny('settings', 'main')) pushSettings(settings());
+  if (store.getAny('settings', 'main')) return;
+  // Un appareil encore aux réglages d'origine n'envoie rien : il ne doit pas écraser ceux d'un autre appareil
+  const cur = settings();
+  if (SYNCED_KEYS.some((k) => k !== 'onboarded' && JSON.stringify(cur[k]) !== JSON.stringify(DEFAULT_SETTINGS[k]))) pushSettings(cur);
 }
 
 // ---------- Formats (selon la langue de l'app) ----------
