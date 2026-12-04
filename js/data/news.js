@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.9.1',
+    date: '2026-12-04',
+    fr: ['Changer de séance sans rien annuler : « Choisir une autre séance » sur l’accueil, et « Changer de séance » dans le menu d’une séance pas encore commencée.'],
+    en: ['Switch workouts without cancelling anything: “Choose another workout” on the home screen, and “Switch workout” in the menu of a workout you haven’t started yet.'],
+  },
+  {
     v: '1.9.0',
     date: '2026-12-04',
     fr: ['Nouveau : une partie « À la maison » avec 3 programmes (sans matériel, haltères, kettlebell) et 24 nouveaux exercices.'],
