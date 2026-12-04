@@ -118,6 +118,8 @@ export async function requestStart(ctx, { templateId = null, exerciseIds = [], f
 // ---------- Choix de la séance ----------
 const TAB_KEY = 'fonte-start-tab';
 const NEXT_KEY = 'fonte-next-tpl';
+const PLACE_KEY = 'fonte-place';
+const GYM_EQUIP = ['barre', 'machine', 'poulie'];
 // Séance choisie à la main comme « prochaine » : valable jusqu'à la prochaine séance terminée
 function pickedNext(doneCount) {
   try {
@@ -161,29 +163,44 @@ function renderStart(view, ctx, paused) {
     </section>`;
   };
 
-  // Prochaine séance : celle qui suit la dernière faite dans l'ordre des programmes
-  const nextTpl = (() => {
-    if (!templates.length) return null;
-    const picked = templates.find((x) => x.id === pickedNext(done.length));
+  // Salle ou maison : une séance est « salle » dès qu'elle utilise une barre, une machine ou une poulie
+  const isGym = (tpl) => (tpl.items || []).some((it) => GYM_EQUIP.includes(store.getAny('exercises', it.exercise_id)?.equipment));
+  let place = (() => {
+    try { return localStorage.getItem(PLACE_KEY); } catch { return null; }
+  })();
+  if (place !== 'salle' && place !== 'maison') place = templates.some(isGym) || !templates.length ? 'salle' : 'maison';
+  const shownList = () => templates.filter((x) => (place === 'salle') === isGym(x));
+  let shown = shownList();
+
+  // Prochaine séance : celle qui suit la dernière faite dans l'ordre des programmes du même lieu
+  const computeNext = () => {
+    if (!shown.length) return null;
+    const picked = shown.find((x) => x.id === pickedNext(done.length));
     if (picked) return picked;
     for (let i = done.length - 1; i >= 0; i--) {
-      const k = templates.findIndex((x) => x.id === done[i].template_id);
-      if (k >= 0) return templates[(k + 1) % templates.length];
+      const k = shown.findIndex((x) => x.id === done[i].template_id);
+      if (k >= 0) return shown[(k + 1) % shown.length];
     }
-    return templates[0];
-  })();
+    return shown[0];
+  };
+  let nextTpl = computeNext();
   const exNames = (tpl) => (tpl.items || []).map((it) => dn(store.getAny('exercises', it.exercise_id)?.name)).filter(Boolean);
 
   const progTab = () => `
+    ${templates.length ? `<div class="tabs place-tabs" role="tablist" aria-label="${esc(t('Où t’entraînes-tu ?'))}">
+      <button role="tab" class="tab" data-place="salle" aria-selected="${place === 'salle'}">${t('À la salle')}</button>
+      <button role="tab" class="tab" data-place="maison" aria-selected="${place === 'maison'}">${t('À la maison')}</button>
+    </div>` : ''}
+    ${templates.length && !shown.length ? `<p class="hint-text">${place === 'maison' ? t('Aucune séance à la maison pour l’instant.') : t('Aucune séance à la salle pour l’instant.')} <a href="#/programmes">${t('Ajouter un programme tout fait')}</a></p>` : ''}
     ${nextTpl ? `<section class="next-card">
       <span class="next-label">${t('Prochaine séance')}</span>
       <span class="next-name">${esc(dn(nextTpl.name))}</span>
       <span class="next-list">${esc(exNames(nextTpl).slice(0, 5).join(', '))}${exNames(nextTpl).length > 5 ? `, +${exNames(nextTpl).length - 5}` : ''}</span>
       <button class="btn primary" data-start="${nextTpl.id}">${icon('play')}<span>${t('Démarrer')}</span></button>
-      ${templates.length > 1 ? `<button class="btn ghost" data-change-next>${t('Choisir une autre séance')}</button>` : ''}
+      ${shown.length > 1 ? `<button class="btn ghost" data-change-next>${t('Choisir une autre séance')}</button>` : ''}
     </section>` : ''}
-    ${templates.length ? `<h2 class="block-title">${t('Tous les programmes')}</h2><div class="tpl-grid">
-      ${templates.map((tpl) => {
+    ${shown.length ? `<h2 class="block-title">${t('Tous les programmes')}</h2><div class="tpl-grid">
+      ${shown.map((tpl) => {
         const names = (tpl.items || []).map((it) => dn(store.getAny('exercises', it.exercise_id)?.name)).filter(Boolean);
         const lw = lastFor(tpl.id);
         return `<div class="tpl-card">
@@ -195,7 +212,7 @@ function renderStart(view, ctx, paused) {
           <button class="icon-btn tpl-more" data-tpl-menu="${tpl.id}" aria-label="${esc(t('Options de {name}', { name: dn(tpl.name) }))}">${icon('more')}</button>
         </div>`;
       }).join('')}
-    </div>` : `<p class="hint-text">${t('Un programme prépare tes séances : exercices, nombre de séries, fourchette de répétitions et repos.')} <a href="#/programmes">${t('Créer un programme')}</a></p>`}
+    </div>` : templates.length ? '' : `<p class="hint-text">${t('Un programme prépare tes séances : exercices, nombre de séries, fourchette de répétitions et repos.')} <a href="#/programmes">${t('Créer un programme')}</a></p>`}
     <a class="week-line" href="#/progres">${goal
       ? t('Cette semaine : {n} sur {goal}', { n: week.count, goal })
       : tp(week.count, 'Cette semaine : {n} séance', 'Cette semaine : {n} séances')}<span class="week-more">${t('Voir les progrès')}</span></a>
@@ -244,6 +261,16 @@ function renderStart(view, ctx, paused) {
   };
 
   view.addEventListener('click', async (e) => {
+    const pb = e.target.closest('[data-place]');
+    if (pb) {
+      if (pb.dataset.place === place) return;
+      place = pb.dataset.place;
+      try { localStorage.setItem(PLACE_KEY, place); } catch {}
+      shown = shownList();
+      nextTpl = computeNext();
+      draw();
+      return;
+    }
     const tb = e.target.closest('[data-tab]');
     if (tb) {
       if (tb.dataset.tab === tab) return;
@@ -290,7 +317,7 @@ function renderStart(view, ctx, paused) {
       return;
     }
     if (e.target.closest('[data-change-next]')) {
-      const id = await menuSheet(t('Choisir la prochaine séance'), templates.filter((x) => x.id !== nextTpl?.id)
+      const id = await menuSheet(t('Choisir la prochaine séance'), shown.filter((x) => x.id !== nextTpl?.id)
         .map((x) => ({ label: dn(x.name), value: x.id })));
       if (id) {
         setPickedNext(id, done.length);
