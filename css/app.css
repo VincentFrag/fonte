@@ -514,6 +514,8 @@ code { font-size: .92em; background: var(--surface-2); padding: 1px 5px; border-
 }
 .add-set .icon { width: 18px; height: 18px; }
 .add-ex { margin-top: 20px; }
+.add-ex + .add-ex { margin-top: 8px; }
+.add-core-help { margin: 6px 2px 0; }
 .w-notes { margin-top: 18px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2); color: var(--ink-2); white-space: pre-wrap; }
 .finish-zone { margin-top: 28px; text-align: center; color: var(--ink-2); font-size: 14px; }
 .leave-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }

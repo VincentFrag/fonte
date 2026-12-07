@@ -1,6 +1,9 @@
 // Traductions anglaises. Clé : texte français de l'interface. Généré à partir de la liste des clés.
 /* eslint-disable */
 export default {
+  "Ajouter un circuit abdos": "Add an abs circuit",
+  "Le circuit s’ajoute à cette séance : il ne compte pas comme une séance de plus dans ta semaine.": "The circuit is added to this workout: it doesn’t count as an extra workout in your week.",
+  "Circuit abdos ajouté en fin de séance : 3 tours.": "Abs circuit added at the end of the workout: 3 rounds.",
   "Remplacer cet exercice": "Replace this exercise",
   "Remplacer l’exercice": "Replace exercise",
   "Remplacer": "Replace",
