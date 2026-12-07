@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.12.0',
+    date: '2026-12-07',
+    fr: ['Remplacer un exercice en cours de séance (pas de banc, machine prise…) : menu ⋯ de l’exercice > « Remplacer cet exercice ». Tu peux aussi changer le programme d’un appui.'],
+    en: ['Replace an exercise during a workout (no bench, machine taken…): exercise ⋯ menu > “Replace this exercise”. You can also update the program with one tap.'],
+  },
+  {
     v: '1.11.1',
     date: '2026-12-04',
     fr: ['Programmes tout faits : « Faire maintenant » lance une séance une seule fois, sans qu’elle reste dans ta liste.'],

@@ -1,6 +1,12 @@
 // Traductions anglaises. Clé : texte français de l'interface. Généré à partir de la liste des clés.
 /* eslint-disable */
 export default {
+  "Remplacer cet exercice": "Replace this exercise",
+  "Remplacer l’exercice": "Replace exercise",
+  "Remplacer": "Replace",
+  "« {name} » remplacé.": "“{name}” replaced.",
+  "Aussi dans le programme": "Also in the program",
+  "Programme mis à jour.": "Program updated.",
   "Faire maintenant": "Do it now",
   "« Faire maintenant » lance la séance une seule fois, sans l’ajouter à ta liste. Sinon, coche celles à garder.": "“Do it now” runs the workout once, without adding it to your list. Otherwise, tick the ones to keep.",
   "Ajouter la sélection": "Add selection",

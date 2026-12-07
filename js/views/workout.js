@@ -803,6 +803,7 @@ function editor(view, ctx, original, { live }) {
       items.push({ label: t('Voir la progression'), value: 'progress' });
       const exo = store.get('exercises', item.exercise_id);
       if (exo) items.push({ label: calc.validVideoUrl(exo.video_url) ? t('Changer ma vidéo de référence') : t('Ajouter ma vidéo de référence'), value: 'video', icon: 'play' });
+      if (live) items.push({ label: t('Remplacer cet exercice'), value: 'replace', icon: 'edit' });
       items.push({ label: t('Retirer de la séance'), value: 'remove', danger: true, icon: 'trash' });
       const name = dn(store.getAny('exercises', item.exercise_id)?.name || item.name);
       const c = await menuSheet(name, items);
@@ -855,6 +856,38 @@ function editor(view, ctx, original, { live }) {
       } else if (c === 'progress') {
         save();
         ctx.go(`/progres/${item.exercise_id}`);
+      } else if (c === 'replace') {
+        // Remplace l'exercice (même place, mêmes séries et répétitions visées) : matériel manquant, machine prise…
+        const id = await pickExercise();
+        const ex = id && store.get('exercises', id);
+        if (!ex || ex.id === item.exercise_id) return;
+        if (item.sets.some((x) => x.done) && !(await confirmSheet(t('Remplacer l’exercice'), t('Les séries déjà faites sur cet exercice seront perdues.'), { ok: t('Remplacer'), danger: true }))) return;
+        const oldId = item.exercise_id;
+        const fresh = calc.buildItem(ex, {
+          sets: item.target_sets ?? (item.sets.filter((x) => !x.warmup).length || null),
+          rep_min: item.rep_min ?? null,
+          rep_max: item.rep_max ?? null,
+          rest_sec: item.rest_sec ?? null,
+          target_t: item.target_t ?? null,
+          int_rest: item.int_rest ?? null,
+          circuit: !!item.circuit,
+        }, store.uuid);
+        if (item.superset) fresh.superset = true;
+        w.items[idx] = fresh;
+        rerender();
+        const tpl = w.template_id && store.get('templates', w.template_id);
+        const inTpl = tpl && (tpl.items || []).some((ti) => ti.exercise_id === oldId);
+        toast(t('« {name} » remplacé.', { name: dn(ex.name) }), inTpl ? {
+          action: t('Aussi dans le programme'),
+          duration: 8000,
+          onAction: () => {
+            const cur = store.get('templates', tpl.id);
+            if (!cur) return;
+            cur.items = cur.items.map((ti) => (ti.exercise_id === oldId ? { ...ti, exercise_id: ex.id } : ti));
+            store.save('templates', cur);
+            toast(t('Programme mis à jour.'));
+          },
+        } : undefined);
       } else if (c === 'remove') {
         const hasDone = item.sets.some((x) => x.done);
         if (hasDone && !(await confirmSheet(t('Retirer l’exercice'), t('Les séries déjà faites sur cet exercice seront perdues.'), { ok: t('Retirer'), danger: true }))) return;
