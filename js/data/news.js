@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.13.0',
+    date: '2026-12-07',
+    fr: ['Ajouter un circuit abdos à la fin d’une séance en cours : il fait partie de la même séance, donc il ne compte qu’une fois dans ta semaine.'],
+    en: ['Add an abs circuit at the end of a workout in progress: it is part of the same workout, so it only counts once in your week.'],
+  },
+  {
     v: '1.12.0',
     date: '2026-12-07',
     fr: ['Remplacer un exercice en cours de séance (pas de banc, machine prise…) : menu ⋯ de l’exercice > « Remplacer cet exercice ». Tu peux aussi changer le programme d’un appui.'],

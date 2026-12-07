@@ -593,6 +593,8 @@ function editor(view, ctx, original, { live }) {
       ${live ? `<button class="switch-bar" data-switch>${icon('back')}<span>${st.sets ? t('Mettre de côté et changer de séance') : t('Changer de séance')}</span></button>` : ''}
       ${w.items.length ? w.items.map(itemHtml).join('') : `<p class="empty">${t('Ajoute un premier exercice pour commencer.')}</p>`}
       <button class="btn ghost block add-ex" data-add-ex>${icon('add')}<span>${t('Ajouter un exercice')}</span></button>
+      ${live ? `<button class="btn ghost block add-ex" data-add-core>${icon('add')}<span>${t('Ajouter un circuit abdos')}</span></button>
+      <p class="fine add-core-help">${t('Le circuit s’ajoute à cette séance : il ne compte pas comme une séance de plus dans ta semaine.')}</p>` : ''}
       ${w.notes ? `<p class="w-notes">${esc(w.notes)}</p>` : ''}
       ${live ? `<div class="finish-zone">
           ${w.items.length ? `<p>${esc(summary.join(', '))}</p>
@@ -894,6 +896,19 @@ function editor(view, ctx, original, { live }) {
         w.items.splice(idx, 1);
         rerender();
       }
+      return;
+    }
+
+    if (el.closest('[data-add-core]')) {
+      // Circuit en durée à la suite de la séance : même séance, donc une seule séance de plus dans la semaine
+      const rows = ['Planche', 'Planche latérale', 'Hollow hold', 'Mountain climbers'];
+      for (const fr of rows) {
+        const ex = presets.ensureExercise(fr);
+        w.items.push(calc.buildItem(ex, { sets: 3, target_t: 40, int_rest: 20, rest_sec: 60, circuit: true }, store.uuid));
+      }
+      rerender();
+      toast(t('Circuit abdos ajouté en fin de séance : 3 tours.'));
+      view.querySelector(`[data-item="${w.items[w.items.length - rows.length].uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
 
