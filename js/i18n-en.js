@@ -1,6 +1,7 @@
 // Traductions anglaises. Clé : texte français de l'interface. Généré à partir de la liste des clés.
 /* eslint-disable */
 export default {
+  "EXERCICES": "EXERCISES",
   "Récap en image": "Workout recap image",
   "Récap de la séance": "Workout recap",
   "Partage l’image vers Strava, ou enregistre-la pour l’ajouter à ton activité.": "Share the image to Strava, or save it to add to your activity.",
