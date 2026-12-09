@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.14.1',
+    date: '2026-12-09',
+    fr: ['Récap en image plus soigné : chiffres en tuiles (plus rien de tronqué), titre et exercices mieux mis en page.'],
+    en: ['Nicer recap image: figures in tiles (nothing truncated anymore), better-laid-out title and exercises.'],
+  },
+  {
     v: '1.14.0',
     date: '2026-12-09',
     fr: ['Récap de séance en image (optionnel) : bouton « Récap en image » sur une séance terminée, pour l’enregistrer ou le partager, par exemple pour l’ajouter à la main sur Strava.'],
