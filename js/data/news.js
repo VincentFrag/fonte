@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.14.4',
+    date: '2026-12-09',
+    fr: ['Circuit abdos corrigé : le minuteur n’oublie plus d’exercices quand tu le relances après un arrêt, et le bouton « Lancer le minuteur du circuit » reste disponible tant qu’il reste un effort à faire.'],
+    en: ['Core circuit fixed: the timer no longer skips exercises when you restart it after stopping, and the “Start the circuit timer” button stays available as long as an effort remains.'],
+  },
+  {
     v: '1.14.3',
     date: '2026-12-09',
     fr: ['Vidéos et GIF des tutoriels recadrés : l’app remplit maintenant tout l’écran au lieu d’un coin.'],

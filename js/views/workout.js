@@ -549,7 +549,11 @@ function editor(view, ctx, original, { live }) {
     }
     const prevItem = idx > 0 ? w.items[idx - 1] : null;
     const insideCircuit = item.circuit && prevItem?.circuit && calc.itemMode(prevItem, store.getAny('exercises', prevItem.exercise_id)) === 'duree';
-    const canTime = mode === 'duree' && live && !insideCircuit && item.sets.some((x) => !x.done && x.t > 0);
+    // Pour un circuit, le bouton est sur le premier exercice et reste là tant qu'il reste un effort dans le groupe
+    let groupEnd = idx;
+    if (item.circuit) while (w.items[groupEnd + 1]?.circuit && calc.itemMode(w.items[groupEnd + 1], store.getAny('exercises', w.items[groupEnd + 1].exercise_id)) === 'duree') groupEnd++;
+    const todoLeft = w.items.slice(idx, groupEnd + 1).some((it) => it.sets.some((x) => !x.done && !x.warmup && x.t > 0));
+    const canTime = mode === 'duree' && live && !insideCircuit && todoLeft;
     const baseText = calc.baseLabel(base);
 
     return `<section class="ex" data-item="${item.uid}">
