@@ -19,7 +19,7 @@ import {
   renderAccount, renderSettings, renderBackup, renderHelp,
 } from './views/more.js';
 
-const APP_VERSION = '1.14.1';
+const APP_VERSION = '1.14.2';
 
 const routes = [
   [/^\/seance$/, renderSeance, 'seance'],
