@@ -24,14 +24,22 @@ export function buildSteps(w, startUid) {
       // Exercices voisins en circuit : on tourne entre eux, tour après tour
       const group = [];
       while (i < items.length && isTimed(items[i]) && items[i].circuit) group.push(items[i++]);
-      const todo = group.map((g) => g.sets.filter((s) => !s.done && !s.warmup && s.t > 0));
-      const rounds = Math.max(0, ...todo.map((l) => l.length));
-      for (let r = 0; r < rounds; r++) {
-        group.forEach((g, gi) => {
-          const set = todo[gi][r];
-          if (!set) return;
-          steps.push({ kind: 'work', item: g, set, dur: set.t, round: r + 1, rounds, circuit: true });
-          const endOfRound = gi === group.length - 1;
+      // Tour après tour. Un tour = le n-ième effort de chaque exercice : si une série est déjà
+      // faite (minuteur arrêté en cours de route), on reprend là où on s'était arrêté sans décaler les exercices.
+      const todo = group.map((g) => {
+        const m = new Map();
+        g.sets.filter((s) => !s.warmup).forEach((s, k) => { if (!s.done && s.t > 0) m.set(k + 1, s); });
+        return m;
+      });
+      const all = todo.flatMap((m) => [...m.keys()]);
+      const first = Math.min(...all);
+      const rounds = Math.max(0, ...all);
+      for (let r = first; r <= rounds && all.length; r++) {
+        const present = group.map((g, gi) => gi).filter((gi) => todo[gi].has(r));
+        present.forEach((gi, pi) => {
+          const g = group[gi];
+          steps.push({ kind: 'work', item: g, set: todo[gi].get(r), dur: todo[gi].get(r).t, round: r, rounds, circuit: true });
+          const endOfRound = pi === present.length - 1;
           steps.push({ kind: 'rest', dur: endOfRound ? g.rest_sec ?? 60 : g.int_rest ?? 15 });
         });
       }

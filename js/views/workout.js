@@ -549,7 +549,11 @@ function editor(view, ctx, original, { live }) {
     }
     const prevItem = idx > 0 ? w.items[idx - 1] : null;
     const insideCircuit = item.circuit && prevItem?.circuit && calc.itemMode(prevItem, store.getAny('exercises', prevItem.exercise_id)) === 'duree';
-    const canTime = mode === 'duree' && live && !insideCircuit && item.sets.some((x) => !x.done && x.t > 0);
+    // Pour un circuit, le bouton est sur le premier exercice et reste là tant qu'il reste un effort dans le groupe
+    let groupEnd = idx;
+    if (item.circuit) while (w.items[groupEnd + 1]?.circuit && calc.itemMode(w.items[groupEnd + 1], store.getAny('exercises', w.items[groupEnd + 1].exercise_id)) === 'duree') groupEnd++;
+    const todoLeft = w.items.slice(idx, groupEnd + 1).some((it) => it.sets.some((x) => !x.done && !x.warmup && x.t > 0));
+    const canTime = mode === 'duree' && live && !insideCircuit && todoLeft;
     const baseText = calc.baseLabel(base);
 
     return `<section class="ex" data-item="${item.uid}">
@@ -900,14 +904,14 @@ function editor(view, ctx, original, { live }) {
     }
 
     if (el.closest('[data-add-core]')) {
-      // Circuit en durée à la suite de la séance : même séance, donc une seule séance de plus dans la semaine
+      // Abdos en durée à la suite de la séance (3 séries de chaque, l'un après l'autre) : même séance, donc une seule séance de plus dans la semaine
       const rows = ['Planche', 'Planche latérale', 'Hollow hold', 'Mountain climbers'];
       for (const fr of rows) {
         const ex = presets.ensureExercise(fr);
-        w.items.push(calc.buildItem(ex, { sets: 3, target_t: 40, int_rest: 20, rest_sec: 60, circuit: true }, store.uuid));
+        w.items.push(calc.buildItem(ex, { sets: 3, target_t: 40, int_rest: 20, rest_sec: 60 }, store.uuid));
       }
       rerender();
-      toast(t('Circuit abdos ajouté en fin de séance : 3 tours.'));
+      toast(t('Circuit abdos ajouté en fin de séance : 3 séries de chaque exercice.'));
       view.querySelector(`[data-item="${w.items[w.items.length - rows.length].uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
