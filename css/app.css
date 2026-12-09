@@ -514,6 +514,8 @@ code { font-size: .92em; background: var(--surface-2); padding: 1px 5px; border-
 }
 .add-set .icon { width: 18px; height: 18px; }
 .add-ex { margin-top: 20px; }
+.recap-btn { margin-top: 8px; }
+.recap-img { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 12px; background: #15181C; }
 .add-ex + .add-ex { margin-top: 8px; }
 .add-core-help { margin: 6px 2px 0; }
 .w-notes { margin-top: 18px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2); color: var(--ink-2); white-space: pre-wrap; }
