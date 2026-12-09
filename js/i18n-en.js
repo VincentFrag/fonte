@@ -1,6 +1,13 @@
 // Traductions anglaises. Clé : texte français de l'interface. Généré à partir de la liste des clés.
 /* eslint-disable */
 export default {
+  "Récap en image": "Workout recap image",
+  "Récap de la séance": "Workout recap",
+  "Partage l’image vers Strava, ou enregistre-la pour l’ajouter à ton activité.": "Share the image to Strava, or save it to add to your activity.",
+  "Enregistre l’image, puis ajoute-la à ton activité Strava.": "Save the image, then add it to your Strava activity.",
+  "Partager": "Share",
+  "+ {n} autre exercice": "+ {n} other exercise",
+  "+ {n} autres exercices": "+ {n} other exercises",
   "Ajouter un circuit abdos": "Add an abs circuit",
   "Le circuit s’ajoute à cette séance : il ne compte pas comme une séance de plus dans ta semaine.": "The circuit is added to this workout: it doesn’t count as an extra workout in your week.",
   "Circuit abdos ajouté en fin de séance : 3 tours.": "Abs circuit added at the end of the workout: 3 rounds.",

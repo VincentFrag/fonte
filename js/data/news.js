@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.14.0',
+    date: '2026-12-09',
+    fr: ['Récap de séance en image (optionnel) : bouton « Récap en image » sur une séance terminée, pour l’enregistrer ou le partager, par exemple pour l’ajouter à la main sur Strava.'],
+    en: ['Optional workout recap image: “Workout recap image” button on a finished workout, to save or share it, for example to add by hand on Strava.'],
+  },
+  {
     v: '1.13.0',
     date: '2026-12-07',
     fr: ['Ajouter un circuit abdos à la fin d’une séance en cours : il fait partie de la même séance, donc il ne compte qu’une fois dans ta semaine.'],

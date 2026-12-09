@@ -31,6 +31,7 @@ const ICONS = {
   trash: '<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  share: '<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>',
   pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
   skip: '<path d="M6 5.5l9 6.5-9 6.5zM18 5.5v13"/>',
 };

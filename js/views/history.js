@@ -1,7 +1,7 @@
 // Écran « Historique » : liste des séances et détail.
 import * as store from '../store.js';
 import * as calc from '../calc.js';
-import { esc, icon, menuSheet, confirmSheet, toast } from '../ui.js';
+import { esc, icon, menuSheet, confirmSheet, toast, openSheet } from '../ui.js';
 import { workoutRowHtml, setText } from './common.js';
 import { textSheet, requestStart } from './workout.js';
 import { t, tp, dn } from '../i18n.js';
@@ -132,6 +132,42 @@ export function renderHistory(view, ctx) {
   drawList();
 }
 
+// Aperçu du récap, puis partage (feuille de partage du téléphone, par ex. vers Strava) ou enregistrement
+async function recapSheet(w) {
+  const { buildRecap } = await import('../recap.js');
+  const { blob, name } = await buildRecap(w);
+  const url = URL.createObjectURL(blob);
+  const file = new File([blob], name, { type: 'image/png' });
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  const save = () => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+  await openSheet({
+    title: t('Récap en image'),
+    wide: true,
+    body: `<img class="recap-img" src="${url}" alt="${esc(t('Récap de la séance'))}">
+      <p class="fine">${canShare ? t('Partage l’image vers Strava, ou enregistre-la pour l’ajouter à ton activité.') : t('Enregistre l’image, puis ajoute-la à ton activité Strava.')}</p>`,
+    actions: [
+      { label: t('Fermer'), value: false },
+      { label: t('Enregistrer'), handler: () => { save(); return false; } },
+      ...(canShare ? [{
+        label: t('Partager'),
+        kind: 'primary',
+        handler: async () => {
+          try { await navigator.share({ files: [file], title: dn(w.name) || t('Séance') }); } catch { /* annulé */ }
+          return false;
+        },
+      }] : []),
+    ],
+  });
+  URL.revokeObjectURL(url);
+}
+
 export function renderHistoryDetail(view, ctx, id) {
   const w = store.get('workouts', id);
   if (!w) {
@@ -207,6 +243,7 @@ export function renderHistoryDetail(view, ctx, id) {
     </div>
     ${w.notes ? `<p class="w-notes">${esc(w.notes)}</p>` : ''}
     <button class="btn block redo-btn" data-redo>${icon('play')}<span>${t('Refaire cette séance')}</span></button>
+    <button class="btn ghost block recap-btn" data-recap>${icon('share')}<span>${t('Récap en image')}</span></button>
     ${fresh ? stretchBlockHtml(w) : ''}
     <div class="d-grid">${items || `<p class="empty">${t('Aucune série enregistrée.')}</p>`}</div>
     ${fresh ? '' : stretchBlockHtml(w)}`;
@@ -216,6 +253,10 @@ export function renderHistoryDetail(view, ctx, id) {
       requestStart(ctx, { fromWorkout: w });
       return;
     }
+    if (e.target.closest('[data-recap]')) {
+      recapSheet(w);
+      return;
+    }
     if (e.target.closest('[data-stretch]')) {
       openStretches(ctx, routineFor(w), { workoutId: w.id, onEnd: () => ctx.render() });
       return;
@@ -223,10 +264,12 @@ export function renderHistoryDetail(view, ctx, id) {
     if (!e.target.closest('[data-menu]')) return;
     const c = await menuSheet(dn(w.name) || t('Séance'), [
       { label: t('Refaire cette séance'), value: 'redo', icon: 'play' },
+      { label: t('Récap en image'), value: 'recap' },
       { label: t('Créer un programme à partir de cette séance'), value: 'tpl' },
       { label: t('Supprimer la séance'), value: 'del', danger: true, icon: 'trash' },
     ]);
     if (c === 'redo') requestStart(ctx, { fromWorkout: w });
+    else if (c === 'recap') recapSheet(w);
     else if (c === 'del') {
       store.remove('workouts', w.id);
       toast(t('Séance supprimée.'), {
