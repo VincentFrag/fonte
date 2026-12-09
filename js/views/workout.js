@@ -904,14 +904,14 @@ function editor(view, ctx, original, { live }) {
     }
 
     if (el.closest('[data-add-core]')) {
-      // Circuit en durée à la suite de la séance : même séance, donc une seule séance de plus dans la semaine
+      // Abdos en durée à la suite de la séance (3 séries de chaque, l'un après l'autre) : même séance, donc une seule séance de plus dans la semaine
       const rows = ['Planche', 'Planche latérale', 'Hollow hold', 'Mountain climbers'];
       for (const fr of rows) {
         const ex = presets.ensureExercise(fr);
-        w.items.push(calc.buildItem(ex, { sets: 3, target_t: 40, int_rest: 20, rest_sec: 60, circuit: true }, store.uuid));
+        w.items.push(calc.buildItem(ex, { sets: 3, target_t: 40, int_rest: 20, rest_sec: 60 }, store.uuid));
       }
       rerender();
-      toast(t('Circuit abdos ajouté en fin de séance : 3 tours.'));
+      toast(t('Circuit abdos ajouté en fin de séance : 3 séries de chaque exercice.'));
       view.querySelector(`[data-item="${w.items[w.items.length - rows.length].uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }

@@ -4,8 +4,8 @@ export const NEWS = [
   {
     v: '1.14.4',
     date: '2026-12-09',
-    fr: ['Circuit abdos corrigé : le minuteur n’oublie plus d’exercices quand tu le relances après un arrêt, et le bouton « Lancer le minuteur du circuit » reste disponible tant qu’il reste un effort à faire.'],
-    en: ['Core circuit fixed: the timer no longer skips exercises when you restart it after stopping, and the “Start the circuit timer” button stays available as long as an effort remains.'],
+    fr: ['Circuit abdos : les 3 séries de chaque exercice s’enchaînent maintenant l’une après l’autre, avec la récup entre elles, au lieu d’un seul effort de chaque par tour.', 'Le minuteur n’oublie plus d’exercices quand tu le relances après un arrêt, et le bouton du circuit reste disponible tant qu’il reste un effort à faire.'],
+    en: ['Abs circuit: the 3 sets of each exercise now follow one another, with recovery between them, instead of a single effort of each per round.', 'The timer no longer skips exercises when you restart it after stopping, and the circuit button stays available as long as an effort remains.'],
   },
   {
     v: '1.14.3',
