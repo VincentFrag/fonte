@@ -86,7 +86,7 @@ export async function buildRecap(w) {
   const tilesEnd = tilesTop + tileRows * TH + (tileRows - 1) * GAP;
   const ROW = 92;
   const listTop = tilesEnd + 120;
-  const H = listTop + shown.length * ROW + (rows.length > MAXR ? 70 : 0) + 90;
+  const H = listTop + shown.length * ROW + (rows.length > MAXR ? 70 : 0) + 150;
 
   const c = document.createElement('canvas');
   c.width = W;
@@ -197,6 +197,13 @@ export async function buildRecap(w) {
     g.font = font(600, 32);
     g.fillText(tp(rows.length - MAXR, '+ {n} autre exercice', '+ {n} autres exercices'), PAD, listTop + shown.length * ROW + 50);
   }
+
+  // Adresse de l'app, en petit
+  g.fillStyle = '#6B747D';
+  g.font = font(600, 28);
+  g.textAlign = 'center';
+  g.fillText('vincentfrag.github.io/fonte', W / 2, H - 56);
+  g.textAlign = 'left';
 
   const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
   return { blob, name: `fonte-${calc.localDay(w.started_at)}.png` };

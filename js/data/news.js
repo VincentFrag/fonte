@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.14.2',
+    date: '2026-12-09',
+    fr: ['L’adresse de l’app apparaît en petit en bas du récap en image.'],
+    en: ['The app address now appears in small text at the bottom of the recap image.'],
+  },
+  {
     v: '1.14.1',
     date: '2026-12-09',
     fr: ['Récap en image plus soigné : chiffres en tuiles (plus rien de tronqué), titre et exercices mieux mis en page.'],
