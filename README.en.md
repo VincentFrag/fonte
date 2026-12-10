@@ -133,6 +133,8 @@ These videos are also in the app: **More > Help and tutorials**.
 
 **Version 1.8: measurements and synced settings.** Without doing anything, Fonte 1.8 works as before: measurements and settings just stay on the device. To make them follow your account across devices, paste the contents of `supabase/migration-1.8.sql` into **SQL Editor** and click **Run**. The script creates two protected tables (each account only sees its own rows), deletes nothing and can safely be run again.
 
+**Size limits (security).** The `supabase/migration-limites.sql` file stops very large blocks of data from being sent to your database. The limits are generous: normal use is never affected. Paste it into **SQL Editor** and click **Run** if you installed Fonte earlier. It can safely be run again.
+
 **Updates that need an SQL script.** Some versions add a column to the database. The `supabase/` folder then contains a `migration-X.Y.sql` file: if you installed Fonte before that version, paste it into **SQL Editor** and click **Run** before doing **Sync fork**. A fresh install doesn't need it, `schema.sql` already has everything.
 
 A conflict only happens if `config.js` was also changed in the original repository. If GitHub reports one, don't click **Discard commits**, because you'd lose your configuration: keep your own URL and key.
