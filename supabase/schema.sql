@@ -227,6 +227,20 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
+-- 3 quater. Droits minimaux
+--    Les comptes connectés gardent seulement lire, ajouter, modifier et
+--    supprimer leurs lignes. Une future table n'est ouverte à personne
+--    tant qu'on ne lui donne pas de droits explicitement.
+-- ---------------------------------------------------------------------
+
+revoke truncate, references, trigger on public.exercises, public.templates, public.workouts, public.bodyweights, public.measurements, public.settings from authenticated;
+revoke all on public.exercises, public.templates, public.workouts, public.bodyweights from anon;
+
+alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated;
+alter default privileges for role postgres in schema public revoke all on sequences from anon, authenticated;
+alter default privileges for role postgres in schema public revoke execute on functions from anon, authenticated, public;
+
+-- ---------------------------------------------------------------------
 -- 4. Vérification : les 6 lignes doivent afficher rls_active = true
 --    et regles = 1.
 -- ---------------------------------------------------------------------

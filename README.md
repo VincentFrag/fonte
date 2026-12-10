@@ -135,6 +135,8 @@ Ces vidéos sont aussi dans l'app : **Plus > Aide et tutoriels**.
 
 **Limites de taille (sécurité).** Le fichier `supabase/migration-limites.sql` empêche d'envoyer de très gros blocs de données dans ta base. Les limites sont larges : l'usage normal n'est jamais touché. Colle-le dans **SQL Editor** et clique sur **Run** si tu avais installé Fonte avant. Il peut être relancé sans risque.
 
+**Droits minimaux (sécurité).** Le fichier `supabase/migration-droits.sql` retire des droits inutiles dans ta base et ferme par défaut toute future table. Colle-le dans **SQL Editor** et clique sur **Run** si tu avais installé Fonte avant. Il peut être relancé sans risque.
+
 **Mises à jour qui demandent un script SQL.** Certaines versions ajoutent une colonne à la base. Le dossier `supabase/` contient alors un fichier `migration-X.Y.sql` : si tu avais installé Fonte avant cette version, colle-le dans **SQL Editor** et clique sur **Run** avant de faire **Sync fork**. Une nouvelle installation n'en a pas besoin, `schema.sql` contient déjà tout.
 
 Un conflit n'arrive que si `config.js` a aussi été modifié dans le dépôt d'origine. Si GitHub en signale un, ne clique pas sur **Discard commits**, car tu perdrais ta configuration : garde tes propres valeurs d'URL et de clé.
