@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.15.0',
+    date: '2026-12-10',
+    fr: ['Nouveau bouton « Se déconnecter partout » dans Plus > Compte : en cas de téléphone perdu ou prêté, il ferme ta session sur tous tes appareils.'],
+    en: ['New “Sign out everywhere” button in More > Account: if your phone is lost or lent, it ends your session on all your devices.'],
+  },
+  {
     v: '1.14.4',
     date: '2026-12-09',
     fr: ['Circuit abdos : les 3 séries de chaque exercice s’enchaînent maintenant l’une après l’autre, avec la récup entre elles, au lieu d’un seul effort de chaque par tour.', 'Le minuteur n’oublie plus d’exercices quand tu le relances après un arrêt, et le bouton du circuit reste disponible tant qu’il reste un effort à faire.'],
