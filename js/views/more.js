@@ -376,6 +376,8 @@ export function renderAccount(view, ctx) {
           <button class="btn primary" data-sync>${icon('sync')}<span>${t('Synchroniser maintenant')}</span></button>
           <button class="btn" data-out>${t('Se déconnecter')}</button>
         </div>
+        <p class="fine">${t('Téléphone perdu ou prêté ? « Se déconnecter partout » ferme ta session sur tous tes appareils, celui-ci compris.')}</p>
+        <div class="row-actions"><button class="btn danger-ghost" data-out-all>${t('Se déconnecter partout')}</button></div>
       </section>
       <p class="block-sub">${t('La synchro se lance automatiquement à l’ouverture de l’app et quelques secondes après chaque modification. Hors connexion, tout reste enregistré sur l’appareil et part dès le retour du réseau.')}</p>
       <form class="block form" data-password>
@@ -451,6 +453,22 @@ export function renderAccount(view, ctx) {
 
   view.addEventListener('click', async (e) => {
     if (e.target.closest('[data-sync]')) sync.syncNow();
+    if (e.target.closest('[data-out-all]')) {
+      const pending = store.pendingCount();
+      const ok = await confirmSheet(t('Se déconnecter partout'), `${t('Tous tes appareils seront déconnectés, celui-ci compris (les autres au plus tard dans une heure). Il faudra te reconnecter sur chacun.')} ${pending
+        ? tp(pending, 'Attention : {n} modification n’a pas encore été envoyée et sera perdue. Les données de cet appareil seront effacées.', 'Attention : {n} modifications n’ont pas encore été envoyées et seront perdues. Les données de cet appareil seront effacées.')
+        : t('Les données seront effacées de cet appareil. Elles restent dans ton compte et reviendront à la prochaine connexion.')}`, { ok: t('Se déconnecter partout'), danger: true });
+      if (!ok) return;
+      try {
+        await sync.signOut({ everywhere: true });
+      } catch (err) {
+        toast(t('Déconnexion impossible : vérifie ta connexion à Internet et réessaie.'), { kind: 'error', duration: 6000 });
+        return;
+      }
+      location.hash = '/seance';
+      location.reload();
+      return;
+    }
     if (e.target.closest('[data-out]')) {
       const pending = store.pendingCount();
       const ok = await confirmSheet(t('Se déconnecter'), pending
