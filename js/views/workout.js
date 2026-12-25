@@ -598,7 +598,9 @@ function editor(view, ctx, original, { live }) {
       ${w.items.length ? w.items.map(itemHtml).join('') : `<p class="empty">${t('Ajoute un premier exercice pour commencer.')}</p>`}
       <button class="btn ghost block add-ex" data-add-ex>${icon('add')}<span>${t('Ajouter un exercice')}</span></button>
       ${live ? `<button class="btn ghost block add-ex" data-add-core>${icon('add')}<span>${t('Ajouter un circuit abdos')}</span></button>
-      <p class="fine add-core-help">${t('Le circuit s’ajoute à cette séance : il ne compte pas comme une séance de plus dans ta semaine.')}</p>` : ''}
+      <p class="fine add-core-help">${t('Le circuit s’ajoute à cette séance : il ne compte pas comme une séance de plus dans ta semaine.')}</p>
+      <button class="btn ghost block add-ex" data-add-pelvis>${icon('add')}<span>${t('Ajouter le bloc bassin')}</span></button>
+      <p class="fine add-core-help">${t('Exercices contre l’antéversion du bassin, ajoutés à cette séance sans compter comme une séance de plus.')}</p>` : ''}
       ${w.notes ? `<p class="w-notes">${esc(w.notes)}</p>` : ''}
       ${live ? `<div class="finish-zone">
           ${w.items.length ? `<p>${esc(summary.join(', '))}</p>
@@ -913,6 +915,15 @@ function editor(view, ctx, original, { live }) {
       rerender();
       toast(t('Circuit abdos ajouté en fin de séance : 3 séries de chaque exercice.'));
       view.querySelector(`[data-item="${w.items[w.items.length - rows.length].uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    if (el.closest('[data-add-pelvis]')) {
+      // Bloc bassin (antéversion) à la suite de la séance : même séance, donc rien de plus dans la semaine
+      for (const r of presets.PELVIS_BLOCK) w.items.push(calc.buildItem(presets.ensureExercise(r.ex), r, store.uuid));
+      rerender();
+      toast(t('Bloc bassin ajouté en fin de séance.'));
+      view.querySelector(`[data-item="${w.items[w.items.length - presets.PELVIS_BLOCK.length].uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
 

@@ -11,6 +11,16 @@ const R = (ex, sets, min, max, rest) => ({ ex, sets, rep_min: min, rep_max: max,
 const T = (ex, sets, t, rest, int_rest = null, circuit = false) => ({ ex, sets, target_t: t, int_rest, rest_sec: rest, circuit });
 const C = (ex) => ({ ex, sets: 1, rest_sec: 120 });
 
+// Bloc « bassin » (antéversion) : renforce abdos et fessiers, étire les fléchisseurs de hanche.
+// Proposé comme programme à part et comme bloc à ajouter à la fin d'une séance.
+export const PELVIS_BLOCK = [
+  R('Bascule du bassin', 2, 12, 15, 45),
+  R('Dead bug', 3, 8, 12, 45),
+  R('Pont fessier', 3, 12, 15, 45),
+  R('Bird dog', 2, 8, 12, 45),
+  T('Étirement fléchisseurs de hanche', 2, 30, 30, 10),
+];
+
 export const PROGRAMS = [
   {
     id: 'fullbody',
@@ -160,6 +170,16 @@ export const PROGRAMS = [
     description: 'Une séance qui propose les quatre activités : remplis celle que tu as faite (durée et distance), les autres disparaissent à la fin de la séance. L’app calcule l’allure et la vitesse.',
     templates: [
       { name: 'Cardio', items: [C('Course à pied'), C('Vélo'), C('Rameur'), C('Elliptique')] },
+    ],
+  },
+  {
+    id: 'bassin',
+    family: 'maison',
+    name: 'Bassin (antéversion)',
+    summary: '5 exercices, environ 15 minutes',
+    description: 'Pour corriger un bassin basculé vers l’avant : on renforce les abdos et les fessiers et on étire le devant des hanches. Tu peux aussi l’ajouter à la fin de n’importe quelle séance. Étire chaque jambe à tour de rôle.',
+    templates: [
+      { name: 'Bassin', items: PELVIS_BLOCK },
     ],
   },
   {

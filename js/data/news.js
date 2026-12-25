@@ -2,6 +2,12 @@
 // par les utilisateurs (même numéro que APP_VERSION). Chaque ligne existe en français et en anglais.
 export const NEWS = [
   {
+    v: '1.16.0',
+    date: '2026-12-25',
+    fr: ['Exercices pour l’antéversion du bassin : bascule du bassin, dead bug, pont fessier, bird dog et étirement des fléchisseurs de hanche. Un bouton « Ajouter le bloc bassin » les ajoute à la fin de n’importe quelle séance (sans compter comme une séance de plus), et le programme « Bassin » est aussi disponible dans « À la maison ».'],
+    en: ['Exercises for anterior pelvic tilt: pelvic tilt, dead bug, glute bridge, bird dog and hip flexor stretch. An “Add the pelvis block” button adds them to the end of any workout (without counting as an extra workout), and the “Pelvis” program is also available under “At home”.'],
+  },
+  {
     v: '1.15.0',
     date: '2026-12-10',
     fr: ['Nouveau bouton « Se déconnecter partout » dans Plus > Compte : en cas de téléphone perdu ou prêté, il ferme ta session sur tous tes appareils.'],
